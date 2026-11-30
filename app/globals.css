@@ -1,0 +1,235 @@
+@import "tailwindcss";
+
+/*
+ * Fornix palette — sampled from "Fornix — Hospital Partnership Proposal".
+ * Warm paper ground, deep ink, Fornix green, with mint / coral / gold / sky accents.
+ */
+:root {
+  --paper: #f3f2ed;
+  --paper-2: #eae8e1;
+  --card: #ffffff;
+  --ink: #0c1b24;
+  --ink-2: #132a36;
+  --body: #3b4950;
+  --muted: #5d6a70;
+  --line: #dcd9d0;
+  --green: #127a5e;
+  --green-dark: #0e6650;
+  --mint: #7edfb6;
+  --mint-tint: #e3f4ec;
+  --coral: #ef6e4e;
+  --coral-tint: #fde4dc;
+  --gold: #f0b23b;
+  --gold-tint: #fcefd3;
+  --sky: #bee1f4;
+  --sky-tint: #e6f3fa;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-green: var(--green);
+  --color-green-dark: var(--green-dark);
+  --color-mint: var(--mint);
+  --color-mint-tint: var(--mint-tint);
+  --color-coral: var(--coral);
+  --color-coral-tint: var(--coral-tint);
+  --color-gold: var(--gold);
+  --color-gold-tint: var(--gold-tint);
+  --color-sky: var(--sky);
+  --color-sky-tint: var(--sky-tint);
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-grotesk), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--mint);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+/* Scroll reveal — only hides content when JS is available and motion is welcome. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  [data-reveal][data-shown] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes mosaic-pop {
+  from {
+    transform: scale(0.4) rotate(-90deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.mosaic-pop {
+  animation: mosaic-pop 0.6s cubic-bezier(0.2, 0.8, 0.2, 1.15) both;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.mosaic-fade {
+  animation: fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  animation: marquee 60s linear infinite;
+}
+.marquee-rev {
+  animation-direction: reverse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mosaic-pop,
+  .mosaic-fade,
+  .marquee {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 1240px;
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+  @media (min-width: 768px) {
+    .wrap {
+      padding-inline: 40px;
+    }
+  }
+
+  .display {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+
+  .label {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .sec {
+    padding-block: 72px;
+  }
+  @media (min-width: 768px) {
+    .sec {
+      padding-block: 112px;
+    }
+  }
+
+  /* Hatched slot for photos still to come */
+  .photo-slot {
+    background-color: var(--paper-2);
+    background-image: repeating-linear-gradient(
+      135deg,
+      rgb(12 27 36 / 0.06) 0 1px,
+      transparent 1px 12px
+    );
+  }
+  .photo-slot-dark {
+    background-color: var(--ink-2);
+    background-image: repeating-linear-gradient(
+      135deg,
+      rgb(255 255 255 / 0.06) 0 1px,
+      transparent 1px 12px
+    );
+  }
+
+  .range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--green) var(--pct, 50%), var(--paper-2) var(--pct, 50%));
+    cursor: pointer;
+  }
+  .range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 3px solid var(--green);
+    box-shadow: 0 4px 12px -4px rgb(12 27 36 / 0.4);
+  }
+  .range::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 3px solid var(--green);
+  }
+
+  .field {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    padding: 12px 14px;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgb(18 122 94 / 0.18);
+  }
+}
