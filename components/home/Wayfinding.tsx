@@ -15,8 +15,8 @@ import {
   type Variants,
 } from "motion/react";
 import { ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight } from "lucide-react";
-import { EASE } from "../motion";
-import { cx } from "../ui";
+import { EASE, FadeIn } from "../motion";
+import { Button, Eyebrow, Headline, cx } from "../ui";
 import { allServiceLinks, pillars, type PillarKey } from "@/lib/services";
 
 /**
@@ -106,6 +106,17 @@ export function Wayfinding() {
   const sway = useSpring(useTransform(v, [-2500, 0, 2500], [3, 0, -3], { clamp: true }), { stiffness: 60, damping: 8 });
   return (
     <section className="relative border-y border-line bg-paper-2 pb-20">
+      <div className="wrap flex flex-wrap items-end justify-between gap-6 pt-20 pb-12 md:pt-28">
+        <div className="flex flex-col gap-4">
+          <Eyebrow rule={false}>What we do</Eyebrow>
+          <Headline lead="Ten capabilities." accent="One healthcare group." />
+        </div>
+        <FadeIn>
+          <Button href="/services" variant="outline" arrow>
+            All services
+          </Button>
+        </FadeIn>
+      </div>
       {/* ceiling rail */}
       <div className="h-3 bg-[#d3d0c6] shadow-[inset_0_-1px_0_rgba(12,27,36,.12)]" aria-hidden />
       <div className="wrap grid gap-10 md:grid-cols-3 md:gap-8">

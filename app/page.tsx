@@ -1,7 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import { Icon } from "@/components/Icon";
 import { AssetDemo } from "@/components/AssetDemo";
 import { ClosingBand } from "@/components/ClosingBand";
 import { Wayfinding } from "@/components/home/Wayfinding";
@@ -10,8 +7,7 @@ import { HomeHero } from "@/components/home/HomeHero";
 import { TrolleyProcession, TrolleySwipe } from "@/components/home/TrolleyProcession";
 import { AudienceSwitcher } from "@/components/home/AudienceSwitcher";
 import { FadeIn, Float, ParallaxBg, RevealImage, Spotlight, Stagger, StaggerItem } from "@/components/motion";
-import { Button, Eyebrow, Headline, SectionHead, cx } from "@/components/ui";
-import { allServiceLinks, pillars, type PillarKey } from "@/lib/services";
+import { Button, Eyebrow, Headline, SectionHead } from "@/components/ui";
 
 const uptime = [
   ["PPM", "Planned preventive maintenance", "Scheduled servicing to manufacturer intervals, so failures are prevented, not repaired."],
@@ -19,12 +15,6 @@ const uptime = [
   ["FIX", "Breakdown repair", "On-site diagnosis and repair, or collection to our workshop — with loan units where available."],
   ["SPR", "Genuine spare parts", "Parts, probes, sensors and batteries stocked locally for common models."],
 ];
-
-const pillarStyle: Record<PillarKey, { band: string; chip: string; glow: string }> = {
-  equip: { band: "bg-mint", chip: "bg-mint-tint", glow: "rgba(126,223,182,.25)" },
-  supply: { band: "bg-gold", chip: "bg-gold-tint", glow: "rgba(240,178,59,.22)" },
-  grow: { band: "bg-coral", chip: "bg-coral-tint", glow: "rgba(239,110,78,.2)" },
-};
 
 export default function Home() {
   return (
@@ -130,55 +120,6 @@ export default function Home() {
               We service the brands you already own.
             </p>
           </FadeIn>
-        </div>
-      </section>
-
-      {/* ───────── Capabilities ───────── */}
-      <section className="sec">
-        <div className="wrap">
-          <SectionHead
-            eyebrow="What we do"
-            lead="Ten capabilities."
-            accent="One healthcare group."
-            action={
-              <FadeIn>
-                <Button href="/services" variant="outline">
-                  All services
-                </Button>
-              </FadeIn>
-            }
-          />
-          <Stagger className="grid gap-5 lg:grid-cols-3">
-            {(Object.keys(pillars) as PillarKey[]).map((k, pi) => (
-              <StaggerItem key={k}>
-                <Spotlight color={pillarStyle[k].glow} className="flex h-full flex-col overflow-hidden rounded-[24px] bg-card">
-                  <div className={cx("relative overflow-hidden p-6", pillarStyle[k].band)}>
-                    <span className="absolute -right-6 -bottom-10 size-28 rounded-full bg-white/25" aria-hidden />
-                    <div className="label text-ink/70">0{pi + 1}</div>
-                    <h3 className="display m-0 mt-1 text-[24px] font-semibold">{pillars[k].name}</h3>
-                  </div>
-                  <ul className="m-0 flex list-none flex-col p-3">
-                    {allServiceLinks
-                      .filter((s) => s.pillar === k)
-                      .map((s) => (
-                        <li key={s.slug}>
-                          <Link href={s.href} className="group flex items-center gap-3.5 rounded-2xl p-3 transition-colors hover:bg-paper">
-                            <span className={cx("inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-ink transition-transform group-hover:scale-110 group-hover:-rotate-6", pillarStyle[k].chip)}>
-                              <Icon name={s.icon} size={19} />
-                            </span>
-                            <span className="flex flex-1 flex-col">
-                              <span className="text-[15px] leading-snug font-semibold">{s.name}</span>
-                              <span className="text-[13px] leading-snug text-muted">{s.short}</span>
-                            </span>
-                            <ArrowUpRight size={18} className="shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-green" aria-hidden />
-                          </Link>
-                        </li>
-                      ))}
-                  </ul>
-                </Spotlight>
-              </StaggerItem>
-            ))}
-          </Stagger>
         </div>
       </section>
 
