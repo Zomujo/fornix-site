@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
-import { motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { Check, cx } from "../ui";
 import { STAGE_ART } from "./StageArt";
 
@@ -51,16 +51,36 @@ const STRIDE_PX = 210;
  * A walking clip scrubbed by scroll: the clinician only walks while the trolley moves,
  * and walks backwards if you scroll back up. Only trolleys near the centre are updated.
  */
-function WalkingClip({ src, role, x, i, pos }: { src: string; role: "nurse" | "doctor"; x: MotionValue<number>; i: number; pos: MotionValue<number> }) {
+function WalkingClip({
+  src,
+  role,
+  x,
+  i,
+  pos,
+  height = 260,
+}: {
+  src: string;
+  role: "nurse" | "doctor";
+  x: MotionValue<number>;
+  i: number;
+  pos: MotionValue<number>;
+  height?: number;
+}) {
   const ref = useRef<HTMLVideoElement>(null);
   const frame = useRef(0);
+  const stride = (STRIDE_PX * height) / 260;
+  // Prime decoding (needed on iOS before seeking a paused video shows frames).
+  useEffect(() => {
+    const v = ref.current;
+    v?.play().then(() => v.pause()).catch(() => {});
+  }, []);
   useMotionValueEvent(x, "change", (v) => {
     const video = ref.current;
     if (!video || !video.duration || Math.abs(pos.get() - i) > 1.6) return;
     cancelAnimationFrame(frame.current);
     frame.current = requestAnimationFrame(() => {
       const d = video.duration;
-      video.currentTime = (((-v / STRIDE_PX) % d) + d) % d;
+      video.currentTime = (((-v / stride) % d) + d) % d;
     });
   });
   return (
@@ -71,8 +91,8 @@ function WalkingClip({ src, role, x, i, pos }: { src: string; role: "nurse" | "d
       playsInline
       preload="auto"
       aria-hidden
-      className="h-[260px] mix-blend-multiply"
-      style={{ width: CLIP_WIDTH[role], clipPath: "inset(2px 2px 0 2px)" }}
+      className="block mix-blend-multiply"
+      style={{ height, width: (CLIP_WIDTH[role] * height) / 260, clipPath: "inset(3px 3px 0 3px)" }}
     />
   );
 }
@@ -229,16 +249,124 @@ export function TrolleyProcession() {
   );
 }
 
-/* Phones and tablets: swipe through the same trolleys, without the pinned scroll. */
-export function TrolleySwipe() {
-  const still = useMotionValue(0);
+/* ───────────────── Phones and tablets: swipe sideways, clinicians walk with the swipe ───────────────── */
+
+const M_FIG = 138; // clinician height on phones
+const M_CARD = 224;
+const M_UNIT = M_CARD + ((CLIP_WIDTH.nurse + CLIP_WIDTH.doctor) * M_FIG) / 260;
+const M_GAP = 28;
+
+function MobileCard({ i }: { i: number }) {
+  const s = STEPS[i];
+  const Art = STAGE_ART[i];
   return (
-    <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 [scrollbar-width:none]">
-      {STEPS.map((s, i) => (
-        <div key={s.t} className="w-[min(420px,85vw)] shrink-0 snap-center [&>div]:w-full">
-          <Trolley i={i} active spin={still} />
+    <div className="relative flex shrink-0 flex-col" style={{ width: M_CARD }}>
+      <div className="relative z-10 mx-1.5 flex flex-col overflow-hidden rounded-[16px] border border-ink/10 bg-card shadow-[0_20px_40px_-28px_rgba(12,27,36,.5)]">
+        <div className="h-[96px] bg-paper px-2 py-1">
+          <Art />
         </div>
-      ))}
+        <div className="flex flex-col gap-1.5 p-4">
+          <span className="label text-[10px] text-green">Stage 0{i + 1}</span>
+          <h3 className="display m-0 text-[21px] leading-none font-semibold">{s.t}</h3>
+          <p className="m-0 text-[13px] leading-snug text-body">{s.d}</p>
+          <Link href={s.href} className="label mt-1 text-[10px] text-green">
+            How we do it →
+          </Link>
+        </div>
+      </div>
+      {/* deck, handles (at the clinicians' hand height), legs, wheels */}
+      <div className="relative h-[58px]" aria-hidden>
+        <div className="absolute inset-x-0 top-0 h-2 rounded-full bg-ink" />
+        <div className="absolute top-[-13px] -left-2 h-2 w-5 rounded-full bg-ink/80" />
+        <div className="absolute top-[-20px] -right-2 h-2 w-5 rounded-full bg-ink/80" />
+        <div className="absolute top-[-13px] left-1 h-[21px] w-1.5 rounded-full bg-ink/80" />
+        <div className="absolute top-[-20px] right-1 h-[28px] w-1.5 rounded-full bg-ink/80" />
+        <div className="absolute top-2 left-6 h-[34px] w-1 bg-ink/70" />
+        <div className="absolute top-2 right-6 h-[34px] w-1 bg-ink/70" />
+        <div className="absolute top-[28px] right-6 left-6 h-1 bg-ink/40" />
+        <span className="absolute bottom-0 left-[14px] size-[18px] rounded-full border-[5px] border-ink bg-line" />
+        <span className="absolute right-[14px] bottom-0 size-[18px] rounded-full border-[5px] border-ink bg-line" />
+      </div>
+    </div>
+  );
+}
+
+export function TrolleySwipe() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollX } = useScroll({ container: ref });
+  const x = useTransform(scrollX, (v) => -v);
+  const pos = useTransform(scrollX, (v) => v / (M_UNIT + M_GAP));
+  const [active, setActive] = useState(0);
+  const [moved, setMoved] = useState(false);
+  const nudging = useRef(false);
+  useMotionValueEvent(scrollX, "change", (v) => {
+    setActive(Math.max(0, Math.min(END, Math.round(v / (M_UNIT + M_GAP)))));
+    if (v > 40 && !nudging.current) setMoved(true);
+  });
+
+  // One gentle nudge the first time the track comes into view, to show it scrolls sideways.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        // Snapping is paused during the nudge so it doesn't jump a whole card.
+        nudging.current = true;
+        setTimeout(() => {
+          el.style.scrollSnapType = "none";
+          el.scrollBy({ left: 80, behavior: "smooth" });
+        }, 400);
+        setTimeout(() => el.scrollBy({ left: -80, behavior: "smooth" }), 1200);
+        setTimeout(() => {
+          el.style.scrollSnapType = "";
+          nudging.current = false;
+        }, 2000);
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div
+        ref={ref}
+        className="-mx-5 flex snap-x snap-mandatory items-end overflow-x-auto md:-mx-10 px-[max(20px,calc(50vw-var(--u)/2))] pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        style={{ gap: M_GAP, ["--u" as string]: `${M_UNIT}px` }}
+      >
+        {STEPS.map((s, i) => (
+          <div key={s.t} className="relative flex shrink-0 snap-center items-end" style={{ width: M_UNIT }}>
+            <div className="pointer-events-none absolute inset-x-[-14px] bottom-0 h-px bg-line" aria-hidden />
+            <div className="relative z-20 bg-paper">
+              {MEDIA.nurse && <WalkingClip src={MEDIA.nurse} role="nurse" x={x} i={i} pos={pos} height={M_FIG} />}
+            </div>
+            <MobileCard i={i} />
+            <div className="relative z-20 bg-paper">
+              {MEDIA.doctor && <WalkingClip src={MEDIA.doctor} role="doctor" x={x} i={i} pos={pos} height={M_FIG} />}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* swipe cue + progress */}
+      <div className="flex items-center gap-4">
+        <div className="flex flex-1 gap-1.5" aria-hidden>
+          {STEPS.map((s, i) => (
+            <span key={s.t} className={cx("h-1 flex-1 rounded-full transition-colors duration-300", i <= active ? "bg-green" : "bg-line")} />
+          ))}
+        </div>
+        <span className={cx("label flex items-center gap-2 text-[10px] whitespace-nowrap transition-colors", moved ? "text-muted" : "text-green")}>
+          {moved ? `0${active + 1} / 0${STEPS.length} ${STEPS[active].t}` : "Swipe to follow the trolleys"}
+          {!moved && (
+            <motion.span aria-hidden animate={{ x: [0, 6, 0] }} transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}>
+              →
+            </motion.span>
+          )}
+        </span>
+      </div>
     </div>
   );
 }

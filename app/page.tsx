@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Wrench } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Icon } from "@/components/Icon";
 import { AssetDemo } from "@/components/AssetDemo";
 import { ClosingBand } from "@/components/ClosingBand";
@@ -12,6 +12,13 @@ import { AudienceSwitcher } from "@/components/home/AudienceSwitcher";
 import { FadeIn, Float, ParallaxBg, RevealImage, Spotlight, Stagger, StaggerItem } from "@/components/motion";
 import { Button, Eyebrow, Headline, SectionHead, cx } from "@/components/ui";
 import { allServiceLinks, pillars, type PillarKey } from "@/lib/services";
+
+const uptime = [
+  ["PPM", "Planned preventive maintenance", "Scheduled servicing to manufacturer intervals, so failures are prevented, not repaired."],
+  ["CAL", "Calibration & safety testing", "Performance verification and electrical safety tests with traceable equipment and certificates."],
+  ["FIX", "Breakdown repair", "On-site diagnosis and repair, or collection to our workshop — with loan units where available."],
+  ["SPR", "Genuine spare parts", "Parts, probes, sensors and batteries stocked locally for common models."],
+];
 
 const pillarStyle: Record<PillarKey, { band: string; chip: string; glow: string }> = {
   equip: { band: "bg-mint", chip: "bg-mint-tint", glow: "rgba(126,223,182,.25)" },
@@ -73,36 +80,34 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ───────── Feature row: uptime ───────── */}
-      <section className="sec relative overflow-hidden bg-ink text-paper">
-        <span className="absolute -top-40 -left-40 size-[420px] rounded-full bg-green/25 blur-3xl" aria-hidden />
-        <div className="wrap relative grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-          <div className="flex flex-col gap-6">
-            <Eyebrow dark>Clinical engineering</Eyebrow>
-            <Headline dark lead="Uptime is" accent="the product." />
+      {/* ───────── Clinical engineering: uptime ───────── */}
+      <section className="relative overflow-hidden bg-ink text-paper">
+        <div className="absolute inset-0 bg-[radial-gradient(70%_90%_at_0%_0%,rgba(18,122,94,.45),transparent_65%)]" aria-hidden />
+        <div className="wrap relative grid gap-14 py-24 md:py-32 lg:grid-cols-[1.05fr_1fr] lg:gap-20">
+          <div className="flex flex-col">
+            <Eyebrow dark rule={false}>
+              Clinical engineering
+            </Eyebrow>
+            <Headline dark lead="Uptime is" accent="the product." className="mt-4" />
             <FadeIn>
-              <p className="m-0 text-[18px] leading-relaxed text-[#c2d0d5]">
+              <p className="m-0 mt-6 max-w-[520px] text-[18px] leading-relaxed text-[#c2d0d5]">
                 An idle scanner is a patient sent home. Our biomedical engineers keep your equipment calibrated, safe and in
                 service — whoever supplied it.
               </p>
             </FadeIn>
-            <Stagger className="grid grid-cols-2 gap-3">
-              {[
-                ["PPM", "Planned preventive maintenance schedules", "bg-gold text-ink"],
-                ["CAL", "Calibration & electrical safety testing", "bg-sky text-ink"],
-                ["FIX", "Breakdown repairs, on-site or in our workshop", "bg-coral text-white"],
-                ["SPR", "Genuine spare parts & consumables stock", "bg-mint text-ink"],
-              ].map(([code, t, bg]) => (
-                <StaggerItem key={code}>
-                  <Spotlight color="rgba(255,255,255,.35)" className={cx("flex min-h-[120px] flex-col justify-between gap-3 rounded-2xl p-5", bg)}>
-                    <span className="label opacity-75">{code}</span>
-                    <span className="text-[15px] leading-snug font-semibold">{t}</span>
-                  </Spotlight>
+            <Stagger as="ol" className="m-0 mt-10 flex list-none flex-col border-t border-white/15 p-0">
+              {uptime.map(([code, t, d]) => (
+                <StaggerItem as="li" key={code} className="grid grid-cols-[64px_1fr] gap-4 border-b border-white/15 py-5">
+                  <span className="pt-1 font-mono text-[12px] tracking-[0.14em] text-mint">{code}</span>
+                  <span className="flex flex-col gap-1">
+                    <span className="text-[17px] font-semibold text-white">{t}</span>
+                    <span className="text-[15px] leading-relaxed text-[#a9b9bf]">{d}</span>
+                  </span>
                 </StaggerItem>
               ))}
             </Stagger>
-            <FadeIn className="flex flex-wrap gap-3">
-              <Button href="/services/clinical-engineering#plans" variant="mint">
+            <FadeIn className="mt-10 flex flex-wrap gap-3">
+              <Button href="/services/clinical-engineering#plans" variant="white" arrow>
                 See maintenance plans
               </Button>
               <Button href="/support" variant="outline-light">
@@ -110,18 +115,21 @@ export default function Home() {
               </Button>
             </FadeIn>
           </div>
-          <div className="relative">
-            <RevealImage src="/images/people/lab.jpg" alt="A laboratory scientist checking a sample" className="aspect-[4/5] rounded-[28px] lg:aspect-[4/4.6]" from="right" />
-            <Float className="absolute -bottom-6 left-6 sm:-left-8" delay={0.6}>
-              <div className="flex items-center gap-3 rounded-2xl bg-green px-5 py-4 text-white shadow-xl">
-                <Wrench size={22} className="text-mint" aria-hidden />
-                <div>
-                  <div className="label text-[10px] text-[#d2f2e4]">Multi-vendor</div>
-                  <div className="display text-[16px] font-semibold">We service the brands you already own.</div>
-                </div>
-              </div>
-            </Float>
-          </div>
+          <FadeIn className="flex flex-col gap-4 lg:pt-2">
+            <div className="relative aspect-[4/3.4] overflow-hidden rounded-[16px] lg:aspect-auto lg:flex-1">
+              <Image
+                src="/images/menu/equip.jpg"
+                alt="A biomedical engineer testing a patient monitor on a hospital ward"
+                fill
+                className="object-cover object-[50%_30%]"
+                sizes="(min-width: 1024px) 560px, 100vw"
+              />
+            </div>
+            <p className="m-0 flex items-baseline gap-3 border-t border-white/15 pt-4 text-[15px] text-[#c2d0d5]">
+              <span className="font-mono text-[12px] tracking-[0.14em] text-mint">MULTI-VENDOR</span>
+              We service the brands you already own.
+            </p>
+          </FadeIn>
         </div>
       </section>
 
