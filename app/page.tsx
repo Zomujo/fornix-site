@@ -1,4 +1,6 @@
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { AssetDemo } from "@/components/AssetDemo";
 import { ClosingBand } from "@/components/ClosingBand";
 import { Wayfinding } from "@/components/home/Wayfinding";
@@ -7,7 +9,7 @@ import { Heartbeat } from "@/components/home/Heartbeat";
 import { HomeHero } from "@/components/home/HomeHero";
 import { TrolleyProcession, TrolleySwipe } from "@/components/home/TrolleyProcession";
 import { AudienceSwitcher } from "@/components/home/AudienceSwitcher";
-import { FadeIn, Float, RevealImage, Spotlight, Stagger, StaggerItem } from "@/components/motion";
+import { FadeIn, RevealImage, Stagger, StaggerItem } from "@/components/motion";
 import { Button, Eyebrow, Headline } from "@/components/ui";
 
 const uptime = [
@@ -140,43 +142,32 @@ export default function Home() {
       {/* ───────── Why we exist: flatline to heartbeat ───────── */}
       <Heartbeat />
 
-      {/* ───────── Digital ───────── */}
-      <section className="sec">
-        <div className="wrap grid items-center gap-14 lg:grid-cols-[1.1fr_1fr]">
-          <div className="flex flex-col gap-6">
-            <Eyebrow>Digital health & AI</Eyebrow>
-            <Headline lead="Fornix Link: the network layer" accent="for private care." />
-            <FadeIn>
+      {/* ───────── Digital: live asset-tracking demo ───────── */}
+      <section className="sec bg-paper-2">
+        <div className="wrap">
+          <div className="mb-12 grid items-end gap-6 lg:mb-14 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
+            <div className="flex flex-col gap-4">
+              <Eyebrow rule={false}>Digital health · Connected asset tracking</Eyebrow>
+              <Headline lead="Every device registered," accent="every service logged." />
+            </div>
+            <FadeIn delay={150} className="flex flex-col gap-4 lg:pb-2">
               <p className="m-0 text-[18px] leading-relaxed text-body">
-                A virtual practice platform connecting doctors with private hospitals and clinics — plus EMR, connected
-                devices and analytics that make every machine you own smarter.
+                <span className="font-semibold text-ink">Try the demo below:</span>
+                <span className="hidden lg:inline"> in the hospital&apos;s equipment list, click “Report fault” next to any machine, then click “Send engineer” to fix it.</span>
+                <span className="lg:hidden"> tap any machine in the hospital&apos;s equipment list, report a fault, then send an engineer to fix it.</span>
               </p>
-            </FadeIn>
-            <Stagger className="grid gap-3 sm:grid-cols-2">
-              <StaggerItem>
-                <Spotlight color="rgba(240,178,59,.3)" className="flex h-full flex-col justify-between gap-4 rounded-[20px] bg-gold-tint p-5">
-                  <span className="label text-green">Flagship · Fornix Link</span>
-                  <span className="display text-[18px] leading-snug font-semibold">Locum shifts, specialist sessions and teleconsultations.</span>
-                  <span className="text-[13px] text-body">Matched and managed in one place.</span>
-                </Spotlight>
-              </StaggerItem>
-              <StaggerItem>
-                <Spotlight className="flex h-full flex-col justify-between gap-4 rounded-[20px] bg-ink p-5 text-paper">
-                  <span className="label text-gold">Connected asset tracking</span>
-                  <span className="display text-[18px] leading-snug font-semibold">Every device registered, every service logged.</span>
-                  <span className="text-[13px] text-[#a9b9bf]">Tap the phone to try it →</span>
-                </Spotlight>
-              </StaggerItem>
-            </Stagger>
-            <FadeIn>
-              <Button href="/products" arrow>
-                Discover Fornix Link
-              </Button>
+              <Link href="/products" className="group inline-flex w-fit items-center gap-2 text-[15px] font-semibold text-green">
+                Discover Fornix Link &amp; Fornix AI
+                <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" aria-hidden />
+              </Link>
             </FadeIn>
           </div>
-          <Float distance={14}>
+          <FadeIn className="hidden lg:block">
+            <AssetDemo variant="laptop" />
+          </FadeIn>
+          <FadeIn className="lg:hidden">
             <AssetDemo />
-          </Float>
+          </FadeIn>
         </div>
       </section>
 
