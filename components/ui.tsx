@@ -14,7 +14,7 @@ export const accents = [
   { solid: "bg-mint", tint: "bg-mint-tint", text: "text-ink" },
 ] as const;
 
-type Variant = "primary" | "outline" | "mint" | "outline-light" | "ink";
+type Variant = "primary" | "outline" | "mint" | "outline-light" | "ink" | "white";
 
 const variants: Record<Variant, string> = {
   primary: "bg-green text-white hover:bg-green-dark",
@@ -22,6 +22,7 @@ const variants: Record<Variant, string> = {
   mint: "bg-mint text-ink hover:bg-[#a6ebcd]",
   "outline-light": "border-[1.5px] border-mint text-mint hover:bg-mint hover:text-ink",
   ink: "bg-ink text-paper hover:bg-ink-2",
+  white: "bg-white text-ink hover:bg-mint",
 };
 
 export function Button({

@@ -1,17 +1,20 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronDown, Menu, Siren, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { Logo } from "./Logo";
-import { Icon } from "./Icon";
 import { Button, cx } from "./ui";
-import { site } from "@/lib/site";
 import { allServiceLinks, pillars, type PillarKey } from "@/lib/services";
 
-const dot: Record<string, string> = { mint: "bg-mint", gold: "bg-gold", coral: "bg-coral", sky: "bg-sky" };
+const pillarPhoto: Record<PillarKey, [string, string]> = {
+  equip: ["/images/menu/equip.jpg", "A biomedical engineer testing a patient monitor"],
+  supply: ["/images/menu/supply.jpg", "A logistics officer scanning medical supplies in a warehouse"],
+  grow: ["/images/menu/grow.jpg", "A hospital director and consultant reviewing a report"],
+};
 
 const top = [
   { href: "/products", label: "Products" },
@@ -22,32 +25,38 @@ const top = [
 function MegaMenu({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="grid gap-8 md:grid-cols-3">
-      {(Object.keys(pillars) as PillarKey[]).map((k) => (
-        <div key={k} className="flex flex-col gap-1">
-          <div className="mb-2 flex items-center gap-2.5">
-            <span className={cx("size-2.5 rounded-full", dot[pillars[k].accent])} />
-            <span className="label text-muted">{pillars[k].name}</span>
+      {(Object.keys(pillars) as PillarKey[]).map((k) => {
+        const [src, alt] = pillarPhoto[k];
+        return (
+          <div key={k} className="flex flex-col">
+            <div className="mb-3 flex items-center gap-4">
+              <div className="relative hidden aspect-[1188/1000] w-[120px] shrink-0 overflow-hidden rounded-xl md:block">
+                <Image src={src} alt={alt} fill className="object-cover" sizes="240px" />
+              </div>
+              <div className="flex flex-col gap-1">
+                <span className="display text-[18px] font-semibold">{pillars[k].name}</span>
+                <span className="text-[13px] leading-snug text-muted">{pillars[k].line}</span>
+              </div>
+            </div>
+            <ul className="m-0 flex list-none flex-col border-t border-line p-0">
+              {allServiceLinks
+                .filter((s) => s.pillar === k)
+                .map((s) => (
+                  <li key={s.slug} className="border-b border-line">
+                    <Link
+                      href={s.href}
+                      onClick={onNavigate}
+                      className="group flex items-center justify-between gap-3 py-2.5 text-[15px] text-body transition-colors hover:text-green"
+                    >
+                      {s.name}
+                      <ArrowRight size={15} className="shrink-0 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden />
+                    </Link>
+                  </li>
+                ))}
+            </ul>
           </div>
-          {allServiceLinks
-            .filter((s) => s.pillar === k)
-            .map((s) => (
-              <Link
-                key={s.slug}
-                href={s.href}
-                onClick={onNavigate}
-                className="group flex items-start gap-3 rounded-xl p-2.5 -mx-2.5 hover:bg-paper"
-              >
-                <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-mint-tint text-green group-hover:bg-green group-hover:text-white">
-                  <Icon name={s.icon} size={18} />
-                </span>
-                <span className="flex flex-col">
-                  <span className="text-[15px] font-semibold leading-snug">{s.name}</span>
-                  <span className="text-[13px] leading-snug text-muted">{s.short}</span>
-                </span>
-              </Link>
-            ))}
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
@@ -65,6 +74,7 @@ export function Header() {
     setMegaAt((typeof v === "function" ? v(mega) : v) ? pathname : null);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
   const megaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -72,6 +82,7 @@ export function Header() {
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 8);
+      setPastHero(y > window.innerHeight - 90);
       // Hide when scrolling down past the hero, reveal on any scroll up.
       setHidden(y > 400 && y > last + 4 ? true : y < last - 4 ? false : (h) => h);
       last = y;
@@ -96,30 +107,30 @@ export function Header() {
   }, [mega]);
 
   const servicesActive = pathname.startsWith("/services");
+  // On the home page the bar floats transparently over the hero until you scroll or open a menu.
+  const home = pathname === "/";
+  const clear = home && !pastHero && !mega && !mobile;
 
   return (
     <>
-      <div className="bg-ink text-[#c9d6da]">
-        <div className="wrap flex items-center justify-between gap-6 py-2">
-          <span className="label hidden sm:inline">Accra, Ghana · Serving health facilities nationwide</span>
-          <Link href="/support" className="label flex items-center gap-2 text-gold hover:text-paper">
-            <Siren size={14} aria-hidden />
-            Equipment down? Report a fault<span className="hidden sm:inline"> · {site.phone}</span>
-          </Link>
-        </div>
-      </div>
-
       <motion.header
         animate={{ y: hidden && !mega && !mobile ? "-100%" : "0%" }}
         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         ref={megaRef}
         className={cx(
-          "sticky top-0 z-40 border-b bg-paper/90 backdrop-blur-md transition-shadow",
-          scrolled ? "border-line shadow-[0_8px_30px_-18px_rgba(12,27,36,.35)]" : "border-transparent",
+          "top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-300",
+          home ? "fixed inset-x-0" : "sticky",
+          clear
+            ? scrolled
+              ? "border-white/10 bg-ink/70 backdrop-blur-md"
+              : "border-white/15 bg-transparent"
+            : mega || mobile
+              ? "border-line bg-card"
+              : cx("bg-paper/90 backdrop-blur-md", scrolled ? "border-line shadow-[0_8px_30px_-18px_rgba(12,27,36,.35)]" : "border-transparent"),
         )}
       >
         <div className="wrap flex items-center justify-between gap-8 py-3.5">
-          <Logo />
+          <Logo inverted={clear} />
 
           <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
             <button
@@ -128,8 +139,8 @@ export function Header() {
               aria-controls="mega"
               onClick={() => setMega((m) => !m)}
               className={cx(
-                "flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[15px] font-medium transition-colors hover:text-green",
-                servicesActive || mega ? "text-green" : "text-body",
+                "flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[15px] font-medium transition-colors",
+                clear ? "text-white/90 hover:text-white" : cx("hover:text-green", servicesActive || mega ? "text-green" : "text-body"),
               )}
             >
               What we do
@@ -141,21 +152,24 @@ export function Header() {
                 href={n.href}
                 aria-current={pathname.startsWith(n.href) ? "page" : undefined}
                 className={cx(
-                  "rounded-full px-4 py-2.5 text-[15px] font-medium transition-colors hover:text-green",
-                  pathname.startsWith(n.href) ? "text-green" : "text-body",
+                  "rounded-full px-4 py-2.5 text-[15px] font-medium transition-colors",
+                  clear ? "text-white/90 hover:text-white" : cx("hover:text-green", pathname.startsWith(n.href) ? "text-green" : "text-body"),
                 )}
               >
                 {n.label}
               </Link>
             ))}
-            <Button href="/contact" className="ml-3">
+            <Button href="/contact" variant={clear ? "white" : "primary"} className="ml-3">
               Request a quote
             </Button>
           </nav>
 
           <button
             type="button"
-            className="inline-flex size-11 items-center justify-center rounded-full border border-line bg-card lg:hidden"
+            className={cx(
+              "inline-flex size-11 items-center justify-center rounded-full border lg:hidden",
+              clear ? "border-white/30 bg-white/10 text-white" : "border-line bg-card",
+            )}
             aria-expanded={mobile}
             aria-controls="mobile-nav"
             aria-label={mobile ? "Close menu" : "Open menu"}
@@ -175,7 +189,7 @@ export function Header() {
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             className="absolute inset-x-0 top-full hidden border-b border-line bg-card shadow-[0_30px_60px_-30px_rgba(12,27,36,.35)] lg:block"
           >
-            <div className="wrap py-10">
+            <div className="wrap py-8">
               <MegaMenu onNavigate={() => setMega(false)} />
               <div className="mt-8 flex items-center justify-between rounded-2xl bg-paper px-6 py-4">
                 <span className="text-[15px] text-body">
