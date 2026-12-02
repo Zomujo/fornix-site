@@ -4,7 +4,7 @@ import { ArrowUpRight, Wrench } from "lucide-react";
 import { Icon } from "@/components/Icon";
 import { AssetDemo } from "@/components/AssetDemo";
 import { ClosingBand } from "@/components/ClosingBand";
-import { ServiceMarquee } from "@/components/ServiceMarquee";
+import { Wayfinding } from "@/components/home/Wayfinding";
 import { HomeHero } from "@/components/home/HomeHero";
 import { TrolleyProcession, TrolleySwipe } from "@/components/home/TrolleyProcession";
 import { AudienceSwitcher } from "@/components/home/AudienceSwitcher";
@@ -56,10 +56,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ───────── Services marquee ───────── */}
-      <section className="border-y border-line bg-paper-2">
-        <ServiceMarquee />
-      </section>
+      {/* ───────── Wayfinding signs ───────── */}
+      <Wayfinding />
 
       {/* ───────── Feature row: equipment ───────── */}
       <section className="sec">
