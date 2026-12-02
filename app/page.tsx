@@ -7,7 +7,7 @@ import { HomeHero } from "@/components/home/HomeHero";
 import { TrolleyProcession, TrolleySwipe } from "@/components/home/TrolleyProcession";
 import { AudienceSwitcher } from "@/components/home/AudienceSwitcher";
 import { FadeIn, Float, ParallaxBg, RevealImage, Spotlight, Stagger, StaggerItem } from "@/components/motion";
-import { Button, Eyebrow, Headline, SectionHead } from "@/components/ui";
+import { Button, Eyebrow, Headline } from "@/components/ui";
 
 const uptime = [
   ["PPM", "Planned preventive maintenance", "Scheduled servicing to manufacturer intervals, so failures are prevented, not repaired."],
@@ -126,7 +126,10 @@ export default function Home() {
       {/* ───────── Who we serve ───────── */}
       <section className="sec bg-paper-2">
         <div className="wrap">
-          <SectionHead eyebrow="Who we serve" lead="Built for the way Ghana's health system" accent="actually buys and runs." />
+          <div className="mb-12 flex flex-col gap-4">
+            <Eyebrow rule={false}>Who we serve</Eyebrow>
+            <Headline lead="Built for the way Ghana's health system" accent="actually buys and runs." className="max-w-[900px]" />
+          </div>
           <FadeIn>
             <AudienceSwitcher />
           </FadeIn>
