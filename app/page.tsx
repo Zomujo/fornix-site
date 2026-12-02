@@ -5,21 +5,13 @@ import { Icon } from "@/components/Icon";
 import { AssetDemo } from "@/components/AssetDemo";
 import { ClosingBand } from "@/components/ClosingBand";
 import { Wayfinding } from "@/components/home/Wayfinding";
+import { EquipmentLineup } from "@/components/home/EquipmentLineup";
 import { HomeHero } from "@/components/home/HomeHero";
 import { TrolleyProcession, TrolleySwipe } from "@/components/home/TrolleyProcession";
 import { AudienceSwitcher } from "@/components/home/AudienceSwitcher";
 import { FadeIn, Float, ParallaxBg, RevealImage, Spotlight, Stagger, StaggerItem } from "@/components/motion";
-import { Button, Check, Eyebrow, Headline, SectionHead, cx } from "@/components/ui";
+import { Button, Eyebrow, Headline, SectionHead, cx } from "@/components/ui";
 import { allServiceLinks, pillars, type PillarKey } from "@/lib/services";
-
-const categories = [
-  ["Imaging & radiology", "Digital X-ray, ultrasound, CT, mammography, C-arms."],
-  ["Theatre & critical care", "Anaesthesia machines, ventilators, OT tables and lights."],
-  ["Laboratory & diagnostics", "Haematology, chemistry, immunoassay and POC testing."],
-  ["Patient monitoring", "Multiparameter monitors, ECG, central stations."],
-  ["Maternal & neonatal", "Incubators, warmers, CTG, phototherapy, delivery beds."],
-  ["Hospital infrastructure", "Sterilisation, medical gases, power backup, furniture."],
-];
 
 const pillarStyle: Record<PillarKey, { band: string; chip: string; glow: string }> = {
   equip: { band: "bg-mint", chip: "bg-mint-tint", glow: "rgba(126,223,182,.25)" },
@@ -59,59 +51,25 @@ export default function Home() {
       {/* ───────── Wayfinding signs ───────── */}
       <Wayfinding />
 
-      {/* ───────── Feature row: equipment ───────── */}
+      {/* ───────── Equipment line-up ───────── */}
       <section className="sec">
-        <div className="wrap grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-          <div className="relative">
-            <RevealImage
-              src="/images/people/bedside.jpg"
-              alt="A doctor showing a patient her results on a tablet beside a ward monitor"
-              className="aspect-[4/3] rounded-[28px]"
-              from="left"
-            />
-            <Float className="absolute -right-3 -bottom-8 sm:-right-8" delay={0.5}>
-              <div className="w-[250px] rounded-2xl border border-line bg-card p-5 shadow-[0_24px_48px_-24px_rgba(12,27,36,.45)]">
-                <div className="label flex justify-between text-[10px] text-muted">
-                  <span>Asset lifecycle</span>
-                  <span className="text-green">● Active</span>
-                </div>
-                <div className="display mt-2 text-[17px] font-semibold">Digital X-ray system</div>
-                <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0 text-[13px]">
-                  {["Specified & procured", "Installed & commissioned", "Staff trained"].map((t) => (
-                    <li key={t} className="flex items-center gap-2">
-                      <span className="inline-flex size-[18px] items-center justify-center rounded-full bg-green text-white">
-                        <Check className="size-3" />
-                      </span>
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Float>
-          </div>
-          <div className="flex flex-col gap-6">
-            <Eyebrow>Equipment portfolio</Eyebrow>
-            <Headline lead="From a single monitor to" accent="a fully equipped theatre." />
-            <FadeIn>
+        <div className="wrap">
+          <div className="mb-14 grid items-end gap-6 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+            <div className="flex flex-col gap-4">
+              <Eyebrow rule={false}>Equipment portfolio</Eyebrow>
+              <Headline lead="From a single monitor to" accent="a fully equipped theatre." />
+            </div>
+            <FadeIn delay={200} className="flex flex-col items-start gap-6 lg:pb-2">
               <p className="m-0 text-[18px] leading-relaxed text-body">
                 Specification, supply, installation and commissioning of medical devices — from single units to complete
                 departments — backed by training and warranty support.
               </p>
-            </FadeIn>
-            <Stagger as="ul" className="m-0 grid list-none gap-x-6 gap-y-3 p-0 sm:grid-cols-2">
-              {categories.map(([t, d]) => (
-                <StaggerItem as="li" key={t} className="flex flex-col border-t border-line pt-3">
-                  <span className="text-[15px] font-semibold">{t}</span>
-                  <span className="text-[13px] text-muted">{d}</span>
-                </StaggerItem>
-              ))}
-            </Stagger>
-            <FadeIn>
               <Button href="/services/medical-equipment" arrow>
                 Browse equipment
               </Button>
             </FadeIn>
           </div>
+          <EquipmentLineup />
         </div>
       </section>
 
