@@ -2,13 +2,37 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { EASE, SplitText } from "../motion";
 
 // Slow cross-fading photo sequence. Set HERO_VIDEO to a file in /public to use a video instead.
-const HERO_VIDEO: string | null = null;
+const HERO_VIDEO: string | null = "/videos/hero.mp4";
+const HERO_VIDEO_MOBILE = "/videos/hero-480.mp4";
+const HERO_POSTER = "/videos/hero-poster.jpg";
+
+type NetInfo = { saveData?: boolean; effectiveType?: string; addEventListener?: (t: string, f: () => void) => void; removeEventListener?: (t: string, f: () => void) => void };
+const net = () => (navigator as Navigator & { connection?: NetInfo }).connection;
+const MOBILE_QUERY = "(max-width: 767px)";
+
+/** Which video file to play: none on data saver or very slow connections, a lighter file on phones. */
+function pickVideo(): string | null {
+  if (!HERO_VIDEO) return null;
+  const c = net();
+  if (c?.saveData || c?.effectiveType === "slow-2g" || c?.effectiveType === "2g") return null;
+  return window.matchMedia(MOBILE_QUERY).matches ? HERO_VIDEO_MOBILE : HERO_VIDEO;
+}
+
+function subscribeVideo(cb: () => void) {
+  const mq = window.matchMedia(MOBILE_QUERY);
+  mq.addEventListener("change", cb);
+  net()?.addEventListener?.("change", cb);
+  return () => {
+    mq.removeEventListener("change", cb);
+    net()?.removeEventListener?.("change", cb);
+  };
+}
 const SLIDES = [
   ["/images/people/ward-team.jpg", "A doctor and nurse caring for a patient on a hospital ward", "70% 30%"],
   ["/images/people/bedside.jpg", "A doctor showing a patient her results on a tablet beside a ward monitor", "60% 35%"],
@@ -25,18 +49,30 @@ function HeroBackdrop() {
     return () => clearInterval(id);
   }, [reduce]);
 
+  // Decided in the browser only (the server always renders the still frame).
+  const video = useSyncExternalStore(subscribeVideo, pickVideo, () => null);
+
   if (HERO_VIDEO) {
+    // The still frame always renders first; the video sits on top once chosen.
+    // Reduced motion, data saver and very slow connections keep just the still frame.
     return (
-      <video
-        className="absolute inset-0 size-full object-cover"
-        src={HERO_VIDEO}
-        poster={SLIDES[0][0]}
-        autoPlay
-        muted
-        loop
-        playsInline
-        aria-hidden
-      />
+      <>
+        <Image src={HERO_POSTER} alt="" fill priority className="object-cover object-[70%_50%]" sizes="100vw" />
+        {video && !reduce && (
+          <video
+            key={video}
+            className="absolute inset-0 size-full object-cover object-[70%_50%]"
+            src={video}
+            poster={HERO_POSTER}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            aria-hidden
+          />
+        )}
+      </>
     );
   }
 
