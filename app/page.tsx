@@ -9,16 +9,9 @@ import { HomeHero } from "@/components/home/HomeHero";
 import { LifecycleScroll } from "@/components/home/LifecycleScroll";
 import { LifecycleExplorer } from "@/components/home/LifecycleExplorer";
 import { AudienceSwitcher } from "@/components/home/AudienceSwitcher";
-import { CountUp, FadeIn, Float, ParallaxBg, RevealImage, Spotlight, Stagger, StaggerItem } from "@/components/motion";
+import { FadeIn, Float, ParallaxBg, RevealImage, Spotlight, Stagger, StaggerItem } from "@/components/motion";
 import { Button, Check, Eyebrow, Headline, SectionHead, cx } from "@/components/ui";
 import { allServiceLinks, pillars, type PillarKey } from "@/lib/services";
-
-const facts: [number | string, string][] = [
-  [6, "stages of the equipment lifecycle, one partner"],
-  [10, "integrated service lines"],
-  ["Multi-vendor", "we service the brands you already own"],
-  ["Accra-based", "engineers serving facilities nationwide"],
-];
 
 const categories = [
   ["Imaging & radiology", "Digital X-ray, ultrasound, CT, mammography, C-arms."],
@@ -39,23 +32,6 @@ export default function Home() {
   return (
     <>
       <HomeHero />
-
-      {/* ───────── Facts strip ───────── */}
-      <section className="border-b border-line bg-card">
-        <Stagger className="wrap grid grid-cols-2 lg:grid-cols-4">
-          {facts.map(([n, l], i) => (
-            <StaggerItem
-              key={l}
-              className={cx("flex flex-col gap-1.5 py-8 pr-6", i > 0 && "lg:border-l lg:border-line lg:pl-8", i % 2 === 1 && "border-l border-line pl-6 lg:pl-8")}
-            >
-              <span className="display text-[30px] leading-none font-bold text-green md:text-[40px]">
-                {typeof n === "number" ? <CountUp to={n} /> : n}
-              </span>
-              <span className="text-[14px] leading-snug text-body">{l}</span>
-            </StaggerItem>
-          ))}
-        </Stagger>
-      </section>
 
       {/* ───────── How we work (pinned scroll story on desktop) ───────── */}
       <section className="sec pb-0 md:pb-0">

@@ -96,6 +96,14 @@ function HeroBackdrop() {
   );
 }
 
+// Spec plate along the bottom of the hero: label over value, like an equipment rating plate.
+const SPECS = [
+  ["Lifecycle", "Specify to upgrade, one partner"],
+  ["Service lines", "Ten, fully integrated"],
+  ["Brands", "Multi-vendor servicing"],
+  ["Coverage", "Accra-based, nationwide"],
+] as const;
+
 export function HomeHero() {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
@@ -120,7 +128,7 @@ export function HomeHero() {
       <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-ink/70 to-transparent" aria-hidden />
 
       <motion.div
-        className="wrap relative flex min-h-[max(680px,100dvh)] flex-col justify-center gap-7 pt-32 pb-24"
+        className="wrap relative flex min-h-[max(680px,100dvh)] flex-col justify-center gap-7 pt-32 pb-24 md:pb-40"
         style={reduce ? undefined : { y: textY, opacity: textOpacity }}
       >
         <h1 className="display m-0 max-w-[780px] text-[44px] leading-[1.02] font-semibold md:text-[80px]">
@@ -150,6 +158,17 @@ export function HomeHero() {
         </motion.div>
       </motion.div>
 
+      <motion.dl
+        {...fade(1.1)}
+        className="wrap absolute inset-x-0 bottom-0 my-0 hidden grid-cols-4 md:grid"
+      >
+        {SPECS.map(([k, v], i) => (
+          <div key={k} className={`border-t border-white/20 py-6 ${i > 0 ? "border-l pl-6" : "pr-6"}`}>
+            <dt className="label text-mint">{k}</dt>
+            <dd className="m-0 mt-2 text-[16px] font-medium text-white">{v}</dd>
+          </div>
+        ))}
+      </motion.dl>
     </section>
   );
 }
