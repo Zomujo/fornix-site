@@ -189,7 +189,6 @@ export default function ProductsPage() {
         </div>
       </section>
 
-      <div className="h-20 md:h-28" />
       <ClosingBand
         title="Join the Fornix Link network."
         body="Facilities: fill gaps in your rota. Doctors: build a flexible practice."

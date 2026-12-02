@@ -1,43 +1,67 @@
-import { FadeIn, RevealImage, SplitText } from "./motion";
-import { Button } from "./ui";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { FadeIn } from "./motion";
+import { Headline } from "./ui";
+import { site } from "@/lib/site";
 
-/** Site-wide closing call to action, with a real photo. */
+/** Site-wide closing call to action: two clear routes, side by side. */
 export function ClosingBand({
   title = "Planning a new unit, or fighting old equipment?",
   body = "Tell us what you need. An engineer — not a salesperson — will call you back within one working day.",
-  image = "/images/people/team-tall.jpg",
-  alt = "A clinician showing a patient a scan on a laptop",
 }: {
   title?: string;
   body?: string;
+  /** Kept for compatibility with existing callers; no longer shown. */
   image?: string;
   alt?: string;
 }) {
   return (
-    <section className="sec pt-0 md:pt-0">
+    <section className="sec border-t border-line">
       <div className="wrap">
-        <div className="grid overflow-hidden rounded-[32px] bg-green text-white lg:grid-cols-[1.1fr_1fr]">
-          <div className="flex flex-col justify-center gap-5 p-8 md:p-14">
-            <h2 className="display m-0 text-[32px] leading-[1.05] font-semibold text-balance md:text-[48px]">
-              <SplitText text={title} />
-            </h2>
-            <FadeIn>
-              <p className="m-0 max-w-[520px] text-[17px] leading-relaxed text-[#d2f2e4]">{body}</p>
-            </FadeIn>
-            <FadeIn delay={150} className="mt-2 flex flex-wrap gap-3">
-              <Button href="/contact" variant="mint" arrow>
-                Request a quote
-              </Button>
-              <Button href="/support" variant="outline-light">
-                Book a service visit
-              </Button>
-            </FadeIn>
-          </div>
-          <div className="relative min-h-[280px] lg:min-h-[420px]">
-            <RevealImage src={image} alt={alt} className="absolute inset-0" from="right" parallax={6} />
-            <span className="absolute -bottom-10 -left-10 size-28 rounded-full bg-gold" aria-hidden />
-          </div>
+        <div className="mb-10 grid items-end gap-6 lg:mb-12 lg:grid-cols-[1.3fr_1fr] lg:gap-16">
+          <Headline lead={title} />
+          <FadeIn delay={150}>
+            <p className="m-0 text-[18px] leading-relaxed text-body lg:pb-2">{body}</p>
+          </FadeIn>
         </div>
+
+        <FadeIn className="grid gap-4 md:grid-cols-2">
+          {/* Route 1: new equipment / projects */}
+          <Link
+            href="/contact"
+            className="group relative isolate flex min-h-[260px] flex-col justify-between overflow-hidden rounded-[18px] bg-ink p-8 text-white md:min-h-[300px] md:p-10"
+          >
+            <span className="absolute inset-0 -z-10 bg-[radial-gradient(90%_120%_at_0%_100%,rgba(18,122,94,.65),transparent_70%)] transition-opacity duration-500 group-hover:opacity-100 md:opacity-80" aria-hidden />
+            <span className="font-mono text-[12px] tracking-[0.16em] text-mint">PLANNING SOMETHING NEW?</span>
+            <span className="flex items-end justify-between gap-6">
+              <span className="text-[30px] leading-tight font-semibold md:text-[40px]">Request a quote</span>
+              <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-full bg-white text-ink transition-transform duration-300 group-hover:translate-x-1.5">
+                <ArrowRight size={22} aria-hidden />
+              </span>
+            </span>
+          </Link>
+
+          {/* Route 2: equipment down */}
+          <Link
+            href="/support"
+            className="group relative isolate flex min-h-[260px] flex-col justify-between overflow-hidden rounded-[18px] border border-line bg-card p-8 transition-colors duration-500 hover:text-white md:min-h-[300px] md:p-10"
+          >
+            <span className="absolute inset-0 -z-10 origin-bottom scale-y-0 bg-ink transition-transform duration-500 ease-out group-hover:scale-y-100" aria-hidden />
+            <span className="flex items-center gap-2.5 font-mono text-[12px] tracking-[0.16em] text-[#c44d2f] transition-colors group-hover:text-coral">
+              <span className="size-2 rounded-full bg-coral" aria-hidden />
+              EQUIPMENT DOWN?
+            </span>
+            <span className="flex items-end justify-between gap-6">
+              <span className="flex flex-col gap-2">
+                <span className="text-[30px] leading-tight font-semibold md:text-[40px]">Book a service visit</span>
+                <span className="text-[15px] text-muted transition-colors group-hover:text-white/70">or call {site.phone}</span>
+              </span>
+              <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-full bg-ink text-white transition-all duration-300 group-hover:translate-x-1.5 group-hover:bg-white group-hover:text-ink">
+                <ArrowRight size={22} aria-hidden />
+              </span>
+            </span>
+          </Link>
+        </FadeIn>
       </div>
     </section>
   );
