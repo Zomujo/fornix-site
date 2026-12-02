@@ -3,10 +3,11 @@ import { AssetDemo } from "@/components/AssetDemo";
 import { ClosingBand } from "@/components/ClosingBand";
 import { Wayfinding } from "@/components/home/Wayfinding";
 import { EquipmentLineup } from "@/components/home/EquipmentLineup";
+import { Heartbeat } from "@/components/home/Heartbeat";
 import { HomeHero } from "@/components/home/HomeHero";
 import { TrolleyProcession, TrolleySwipe } from "@/components/home/TrolleyProcession";
 import { AudienceSwitcher } from "@/components/home/AudienceSwitcher";
-import { FadeIn, Float, ParallaxBg, RevealImage, Spotlight, Stagger, StaggerItem } from "@/components/motion";
+import { FadeIn, Float, RevealImage, Spotlight, Stagger, StaggerItem } from "@/components/motion";
 import { Button, Eyebrow, Headline } from "@/components/ui";
 
 const uptime = [
@@ -136,31 +137,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ───────── Human story band ───────── */}
-      <section className="relative isolate overflow-hidden">
-        <ParallaxBg amount={10}>
-          <Image src="/images/people/consultation.jpg" alt="A doctor in conversation with a patient at a clinic desk" fill className="object-cover object-[30%_40%]" sizes="100vw" />
-        </ParallaxBg>
-        <div className="absolute inset-0 -z-10 bg-gradient-to-l from-ink via-ink/80 to-ink/5" aria-hidden />
-        <div className="wrap flex min-h-[620px] items-center justify-end py-24">
-          <div className="flex max-w-[560px] flex-col gap-6 text-paper">
-            <Eyebrow dark>Why we exist</Eyebrow>
-            <Headline dark lead="Healthcare in Ghana shouldn't stop" accent="because a machine did." />
-            <FadeIn>
-              <p className="m-0 text-[17px] leading-relaxed text-[#d6e1e4]">
-                Fornix was founded by clinicians who watched donated equipment gather dust and patients get referred for want
-                of a spare part. We exist to close the gap between buying medical technology and actually using it —
-                reliably, for years.
-              </p>
-            </FadeIn>
-            <FadeIn>
-              <Button href="/about" variant="outline-light" arrow>
-                About Fornix
-              </Button>
-            </FadeIn>
-          </div>
-        </div>
-      </section>
+      {/* ───────── Why we exist: flatline to heartbeat ───────── */}
+      <Heartbeat />
 
       {/* ───────── Digital ───────── */}
       <section className="sec">
