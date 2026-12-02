@@ -6,8 +6,7 @@ import { AssetDemo } from "@/components/AssetDemo";
 import { ClosingBand } from "@/components/ClosingBand";
 import { ServiceMarquee } from "@/components/ServiceMarquee";
 import { HomeHero } from "@/components/home/HomeHero";
-import { LifecycleScroll } from "@/components/home/LifecycleScroll";
-import { LifecycleExplorer } from "@/components/home/LifecycleExplorer";
+import { TrolleyProcession, TrolleySwipe } from "@/components/home/TrolleyProcession";
 import { AudienceSwitcher } from "@/components/home/AudienceSwitcher";
 import { FadeIn, Float, ParallaxBg, RevealImage, Spotlight, Stagger, StaggerItem } from "@/components/motion";
 import { Button, Check, Eyebrow, Headline, SectionHead, cx } from "@/components/ui";
@@ -33,21 +32,27 @@ export default function Home() {
     <>
       <HomeHero />
 
-      {/* ───────── How we work (pinned scroll story on desktop) ───────── */}
+      {/* ───────── How we work: trolley procession ───────── */}
       <section className="sec pb-0 md:pb-0">
         <div className="wrap">
-          <SectionHead
-            eyebrow="How we work"
-            lead="One accountable partner for"
-            accent="the whole life of your equipment."
-            intro="Most equipment fails in the gaps between supplier, installer and repairer. We close them — from the first specification to the last spare part."
-          />
-          <div className="hidden lg:block">
-            <LifecycleScroll />
+          <div className="mb-12 grid items-end gap-6 md:mb-4 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+            <div className="flex flex-col gap-4">
+              <Eyebrow>How we work</Eyebrow>
+              <Headline lead="One accountable partner for" accent="the whole life of your equipment." />
+            </div>
+            <FadeIn delay={200}>
+              <p className="m-0 text-[18px] leading-relaxed text-body lg:pb-2">
+                Most equipment fails in the gaps between supplier, installer and repairer. We close them — from the
+                first specification to the last spare part.
+              </p>
+            </FadeIn>
           </div>
-          <div className="pb-20 lg:hidden">
-            <LifecycleExplorer />
-          </div>
+        </div>
+        <div className="hidden lg:block">
+          <TrolleyProcession />
+        </div>
+        <div className="wrap pb-20 lg:hidden">
+          <TrolleySwipe />
         </div>
       </section>
 
