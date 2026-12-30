@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import { motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { Check, cx } from "../ui";
 import { STAGE_ART } from "./StageArt";
 
@@ -35,8 +35,12 @@ const CLIP_WIDTH = { nurse: 139, doctor: 152 }; // walking clips at 260px tall
 const UNIT = CARD + CLIP_WIDTH.nurse + CLIP_WIDTH.doctor;
 const GAP = 90;
 const PITCH = UNIT + GAP;
-const START = -0.55; // first trolley starts just entering from the right
+const START = 0; // first trolley is already in place when the section pins
 const END = STEPS.length - 1;
+
+// Scroll: vh of travel per stage, and the slice of it that moves the trolleys (short rests at each end).
+const VH_PER_STAGE = 38;
+const TRAVEL = [0.03, 0.95] as const;
 
 /* ───────────────── Media slot: Gemini loop if provided, otherwise a placeholder ───────────────── */
 
@@ -91,7 +95,7 @@ function WalkingClip({
       playsInline
       preload="auto"
       aria-hidden
-      className="block mix-blend-multiply"
+      className="block"
       style={{ height, width: (CLIP_WIDTH[role] * height) / 260, clipPath: "inset(3px 3px 0 3px)" }}
     />
   );
@@ -205,26 +209,43 @@ export function TrolleyProcession() {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const p = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.6 });
-  const pos = useTransform(p, [0, 0.9], [START, END], { clamp: true });
-  const x = useTransform(pos, (v) => -UNIT / 2 - v * PITCH);
+  const pos = useTransform(p, [...TRAVEL], [START, END], { clamp: true });
+  // Spare width either side of a trolley inside the page column. Stage 01 starts flush left and
+  // 06 finishes flush right, so neither end leaves half the screen empty.
+  const slack = useMotionValue(0);
+  useEffect(() => {
+    const measure = () => slack.set(Math.max(0, (Math.min(window.innerWidth, 1240) - 80 - UNIT) / 2));
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [slack]);
+  const x = useTransform(() => -UNIT / 2 - pos.get() * PITCH + slack.get() * ((2 * pos.get()) / END - 1));
   const spin = useTransform(x, (v) => (v / 14) * (180 / Math.PI));
   const [active, setActive] = useState(0);
   useMotionValueEvent(pos, "change", (v) => setActive(Math.max(0, Math.min(END, Math.round(v)))));
-  const rail = useTransform(pos, [START, END], [0, 1]);
+  const rail = useTransform(pos, [START, END], [1 / STEPS.length, 1]);
+
+  function goTo(i: number) {
+    const el = ref.current;
+    if (!el) return;
+    const at = TRAVEL[0] + (i / END) * (TRAVEL[1] - TRAVEL[0]);
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: top + at * (el.offsetHeight - window.innerHeight) });
+  }
 
   return (
-    <div ref={ref} className="relative" style={{ height: `${STEPS.length * 75 + 40}vh` }}>
+    <div ref={ref} className="relative" style={{ height: `${STEPS.length * VH_PER_STAGE + 100}vh` }}>
       <div className="sticky top-[76px] flex h-[calc(100vh-76px)] min-h-[620px] flex-col justify-center overflow-hidden">
-        {/* floor line */}
-        <motion.div className="absolute top-1/2 left-1/2 flex -translate-y-[56%] items-end" style={{ x, gap: GAP }}>
+        {/* The strip carries the page colour so the clips' white multiplies away against it, card shadows included. */}
+        <motion.div className="absolute top-1/2 left-1/2 flex -translate-y-[56%] items-end bg-paper" style={{ x, gap: GAP }}>
           {STEPS.map((s, i) => (
             <div key={s.t} className="relative flex shrink-0 items-end" style={{ width: UNIT }}>
               <div className="pointer-events-none absolute inset-x-[-46px] bottom-[1px] h-px bg-line" aria-hidden />
-              <div className="relative z-20 mb-[2px] bg-paper">
+              <div className="relative z-20 mb-[2px] mix-blend-multiply">
                 <Clinician role="nurse" x={x} i={i} pos={pos} />
               </div>
               <Trolley i={i} active={active === i} spin={spin} />
-              <div className="relative z-20 mb-[2px] bg-paper">
+              <div className="relative z-20 mb-[2px] mix-blend-multiply">
                 <Clinician role="doctor" x={x} i={i} pos={pos} />
               </div>
             </div>
@@ -238,8 +259,15 @@ export function TrolleyProcession() {
           </div>
           <ol className="m-0 mt-3 grid list-none grid-cols-6 p-0">
             {STEPS.map((s, i) => (
-              <li key={s.t} className={cx("label transition-colors", i === active ? "text-ink" : "text-muted")}>
-                0{i + 1} {s.t}
+              <li key={s.t}>
+                <button
+                  type="button"
+                  onClick={() => goTo(i)}
+                  aria-current={i === active ? "step" : undefined}
+                  className={cx("label -mt-3 w-full cursor-pointer py-3 text-left transition-colors hover:text-green", i === active ? "font-medium text-ink" : "text-muted")}
+                >
+                  0{i + 1} {s.t}
+                </button>
               </li>
             ))}
           </ol>
@@ -334,17 +362,17 @@ export function TrolleySwipe() {
     <div className="flex flex-col gap-5">
       <div
         ref={ref}
-        className="-mx-5 flex snap-x snap-mandatory items-end overflow-x-auto md:-mx-10 px-[max(20px,calc(50vw-var(--u)/2))] pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="isolate -mx-5 flex snap-x snap-mandatory items-end overflow-x-auto bg-paper md:-mx-10 px-[max(20px,calc(50vw-var(--u)/2))] pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         style={{ gap: M_GAP, ["--u" as string]: `${M_UNIT}px` }}
       >
         {STEPS.map((s, i) => (
           <div key={s.t} className="relative flex shrink-0 snap-center items-end" style={{ width: M_UNIT }}>
             <div className="pointer-events-none absolute inset-x-[-14px] bottom-0 h-px bg-line" aria-hidden />
-            <div className="relative z-20 bg-paper">
+            <div className="relative z-20 mix-blend-multiply">
               {MEDIA.nurse && <WalkingClip src={MEDIA.nurse} role="nurse" x={x} i={i} pos={pos} height={M_FIG} />}
             </div>
             <MobileCard i={i} />
-            <div className="relative z-20 bg-paper">
+            <div className="relative z-20 mix-blend-multiply">
               {MEDIA.doctor && <WalkingClip src={MEDIA.doctor} role="doctor" x={x} i={i} pos={pos} height={M_FIG} />}
             </div>
           </div>

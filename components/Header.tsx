@@ -113,12 +113,27 @@ export function Header() {
 
   return (
     <>
+      {/* dims the page behind the open menu so headings don't compete with it */}
+      <AnimatePresence>
+        {mega && (
+          <motion.div
+            aria-hidden
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-30 hidden bg-ink/60 lg:block"
+          />
+        )}
+      </AnimatePresence>
       <motion.header
         animate={{ y: hidden && !mega && !mobile ? "-100%" : "0%" }}
         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         ref={megaRef}
         className={cx(
-          "top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-300",
+          "top-0 z-40 border-b",
+          // Menus open on a solid bar at once, with no see-through moment.
+          !mega && !mobile && "transition-[background-color,border-color,box-shadow] duration-300",
           home ? "fixed inset-x-0" : "sticky",
           clear
             ? scrolled
@@ -183,11 +198,11 @@ export function Header() {
         {mega && (
           <motion.div
             id="mega"
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
+            initial={{ clipPath: "inset(0px 0px 100% 0px)" }}
+            animate={{ clipPath: "inset(0px 0px 0% 0px)" }}
+            exit={{ clipPath: "inset(0px 0px 100% 0px)" }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-x-0 top-full hidden border-b border-line bg-card shadow-[0_30px_60px_-30px_rgba(12,27,36,.35)] lg:block"
+            className="absolute inset-x-0 top-full hidden border-b border-line bg-card lg:block"
           >
             <div className="wrap py-8">
               <MegaMenu onNavigate={() => setMega(false)} />

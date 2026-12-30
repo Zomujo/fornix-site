@@ -1,31 +1,21 @@
-import Image from "next/image";
 import Link from "next/link";
 
-/** Official Fornix "fL" mark (from the Fornix Labs / Fornix Next sites). */
-export function LogoMark({ size = 36, inverted = false }: { size?: number; inverted?: boolean }) {
-  const img = <Image src="/images/fornix-mark.png" alt="" width={size} height={size} aria-hidden priority unoptimized />;
-  if (!inverted) return img;
-  // On dark or coloured grounds, sit the mark on a light disc so the blue keeps its contrast.
+/** Fornix mark: an "F" and medical cross on a 5×5 pixel grid, with one green pixel. Takes the text colour. */
+export function LogoMark({ size = 32 }: { size?: number }) {
   return (
-    <span
-      className="inline-flex shrink-0 items-center justify-center rounded-full bg-paper"
-      style={{ width: size + 8, height: size + 8 }}
-      aria-hidden
-    >
-      {img}
-    </span>
+    <svg viewBox="0 0 5 5" width={size} height={size} aria-hidden className="shrink-0">
+      <path fill="currentColor" d="M0 0H3V1H2V2H1V3H2V4H1V5H0ZM3 1H4V2H3ZM4 2H5V5H2V4H3V3H4Z" />
+      <path fill="#16b982" d="M4 0H5V1H4Z" />
+    </svg>
   );
 }
 
+/** Mark and wordmark in the proportions of the supplied logo (Space Grotesk Bold). Light on dark grounds. */
 export function Logo({ inverted = false }: { inverted?: boolean }) {
   return (
-    <Link
-      href="/"
-      aria-label="Fornix home"
-      className={`flex items-center gap-3 no-underline ${inverted ? "text-paper" : "text-ink"}`}
-    >
-      <LogoMark size={inverted ? 34 : 38} inverted={inverted} />
-      <span className="display text-[21px] font-bold tracking-[0.08em]">FORNIX</span>
+    <Link href="/" aria-label="Fornix home" className={`flex items-center gap-[11px] no-underline ${inverted ? "text-paper" : "text-ink"}`}>
+      <LogoMark size={32} />
+      <span className="font-display text-[25px] leading-none font-bold tracking-[0.05em]">FORNIX</span>
     </Link>
   );
 }

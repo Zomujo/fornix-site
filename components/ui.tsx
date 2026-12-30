@@ -20,7 +20,7 @@ const variants: Record<Variant, string> = {
   primary: "bg-green text-white hover:bg-green-dark",
   outline: "border-[1.5px] border-ink text-ink hover:bg-ink hover:text-paper",
   mint: "bg-mint text-ink hover:bg-[#a6ebcd]",
-  "outline-light": "border-[1.5px] border-mint text-mint hover:bg-mint hover:text-ink",
+  "outline-light": "border border-white/50 bg-white/10 text-white hover:bg-white/20",
   ink: "bg-ink text-paper hover:bg-ink-2",
   white: "bg-white text-ink hover:bg-mint",
 };
@@ -87,15 +87,17 @@ export function Headline({
     Tag === "h1"
       ? "text-[44px] leading-[1.02] md:text-[72px]"
       : "text-[34px] leading-[1.06] md:text-[52px]";
+  // Page titles are above the fold: show them straight away.
+  const now = immediate ?? Tag === "h1";
   const leadWords = typeof lead === "string" ? lead.split(" ").length : 0;
   return (
     <Tag className={cx("display m-0 font-semibold text-balance", size, className)}>
-      {typeof lead === "string" ? <SplitText text={lead} immediate={immediate} /> : lead}
+      {typeof lead === "string" ? <SplitText text={lead} immediate={now} /> : lead}
       {accent && (
         <>
           {" "}
           <span className={dark ? "text-mint" : "text-green"}>
-            {typeof accent === "string" ? <SplitText text={accent} offset={leadWords} immediate={immediate} /> : accent}
+            {typeof accent === "string" ? <SplitText text={accent} offset={leadWords} immediate={now} /> : accent}
           </span>
         </>
       )}

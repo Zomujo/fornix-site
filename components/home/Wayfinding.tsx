@@ -14,7 +14,7 @@ import {
   type MotionValue,
   type Variants,
 } from "motion/react";
-import { ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUp, ArrowUpRight } from "lucide-react";
 import { EASE, FadeIn } from "../motion";
 import { Button, Eyebrow, Headline, cx } from "../ui";
 import { allServiceLinks, pillars, type PillarKey } from "@/lib/services";
@@ -24,11 +24,10 @@ import { allServiceLinks, pillars, type PillarKey } from "@/lib/services";
  * Blades flip down into place on scroll; the signs sway a touch with scroll speed.
  */
 
-// Directions as they'd appear on real corridor signs, in service order.
-const DIRS = ["left", "up", "right", "right", "upright", "left", "up", "up", "right", "left", "upright"] as const;
-const ARROW = { left: ArrowLeft, right: ArrowRight, up: ArrowUp, upright: ArrowUpRight };
+// Directions as they'd appear on real corridor signs, in service order (never left: that reads as "back").
+const DIRS = ["right", "up", "right", "right", "upright", "right", "up", "up", "right", "right", "upright"] as const;
+const ARROW = { right: ArrowRight, up: ArrowUp, upright: ArrowUpRight };
 const NUDGE = {
-  left: "group-hover:-translate-x-1",
   right: "group-hover:translate-x-1",
   up: "group-hover:-translate-y-1",
   upright: "group-hover:translate-x-0.5 group-hover:-translate-y-0.5",
@@ -73,7 +72,6 @@ function SignStack({ k, sway }: { k: PillarKey; sway: MotionValue<number> }) {
         {items.map((s, i) => {
           const dir = DIRS[allServiceLinks.indexOf(s) % DIRS.length];
           const Arrow = ARROW[dir];
-          const left = dir === "left";
           return (
             <motion.li key={s.slug} variants={blade} style={{ transformOrigin: "50% 0%" }}>
               <Link
@@ -86,7 +84,7 @@ function SignStack({ k, sway }: { k: PillarKey; sway: MotionValue<number> }) {
                 <Arrow
                   size={22}
                   strokeWidth={2.5}
-                  className={cx("shrink-0 transition-transform duration-300", NUDGE[dir], left ? "order-first" : "order-last")}
+                  className={cx("shrink-0 transition-transform duration-300", NUDGE[dir], "order-last")}
                   aria-hidden
                 />
                 <span className="flex-1 text-[16px] leading-snug font-semibold tracking-[0.005em]">{s.name}</span>
@@ -106,10 +104,10 @@ export function Wayfinding() {
   const sway = useSpring(useTransform(v, [-2500, 0, 2500], [3, 0, -3], { clamp: true }), { stiffness: 60, damping: 8 });
   return (
     <section className="relative border-y border-line bg-paper-2 pb-20">
-      <div className="wrap flex flex-wrap items-end justify-between gap-6 pt-20 pb-12 md:pt-28">
+      <div className="wrap flex flex-wrap items-end justify-between gap-6 pt-20 pb-12 md:flex-nowrap md:pt-28">
         <div className="flex flex-col gap-4">
           <Eyebrow rule={false}>What we do</Eyebrow>
-          <Headline lead="Ten capabilities." accent="One healthcare group." />
+          <Headline lead="Eleven capabilities." accent="One healthcare group." className="max-w-[580px]" />
         </div>
         <FadeIn>
           <Button href="/services" variant="outline" arrow>

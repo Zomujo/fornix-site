@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { cx } from "@/components/ui";
+import { FormError, FormMeta, useNetlifyForm } from "./useNetlifyForm";
 
 const URG = [
   ["down", "Equipment down — critical", "as a priority"],
@@ -13,25 +14,19 @@ type Urgency = (typeof URG)[number][0];
 
 export function ServiceRequest() {
   const [urgency, setUrgency] = useState<Urgency>("down");
-  const [sent, setSent] = useState(false);
-  const eta = URG.find((u) => u[0] === urgency)![2];
+  const { status, submit, reset } = useNetlifyForm();
+  const [, urgencyLabel, eta] = URG.find((u) => u[0] === urgency)!;
 
-  function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    // TODO: wire to the service-ticket backend / email endpoint.
-    setSent(true);
-  }
-
-  if (sent) {
+  if (status === "sent") {
     return (
       <div className="flex flex-col items-start gap-4 rounded-[20px] bg-mint-tint p-8" role="status">
         <h3 className="display m-0 text-[26px] font-semibold">Request received.</h3>
         <p className="m-0 text-[16px] leading-relaxed text-body">
-          We&apos;ll text you a ticket number. An engineer will call you back {eta}.
+          An engineer will call you back {eta}.
         </p>
         <button
           type="button"
-          onClick={() => setSent(false)}
+          onClick={reset}
           className="min-h-11 rounded-full border-[1.5px] border-ink px-5 text-sm font-semibold hover:bg-ink hover:text-paper"
         >
           Log another request
@@ -42,6 +37,8 @@ export function ServiceRequest() {
 
   return (
     <form onSubmit={submit} className="grid gap-5 rounded-[20px] border border-line bg-card p-6 sm:grid-cols-2 md:p-8">
+      <FormMeta name="service-request" subject={`Service request: ${urgencyLabel}`} />
+      <input type="hidden" name="urgency" value={urgencyLabel} />
       <label className="flex flex-col gap-2 text-sm font-medium">
         Facility name
         <input className="field" name="facility" required placeholder="e.g. Ridge Hospital" />
@@ -53,8 +50,8 @@ export function ServiceRequest() {
       <label className="flex flex-col gap-2 text-sm font-medium">
         Equipment type
         <select className="field" name="equipment">
-          <option>Imaging (X-ray, ultrasound, C-arm)</option>
-          <option>Theatre & ICU</option>
+          <option>Imaging & radiology</option>
+          <option>Theatre & critical care</option>
           <option>Patient monitoring</option>
           <option>Laboratory analyser</option>
           <option>Maternal & neonatal</option>
@@ -93,13 +90,15 @@ export function ServiceRequest() {
         What&apos;s happening?
         <textarea className="field" name="issue" rows={4} placeholder="Error codes, symptoms, when it started…" />
       </label>
+      {status === "error" && <FormError />}
       <div className="flex flex-wrap items-center justify-between gap-4 sm:col-span-2">
         <span className="text-sm text-muted">We reply within one working day — sooner for critical faults.</span>
         <button
           type="submit"
-          className="min-h-12 rounded-full bg-green px-6 text-[15px] font-semibold text-white hover:bg-green-dark"
+          disabled={status === "sending"}
+          className="min-h-12 rounded-full bg-green px-6 text-[15px] font-semibold text-white hover:bg-green-dark disabled:opacity-60"
         >
-          Submit request
+          {status === "sending" ? "Sending…" : "Submit request"}
         </button>
       </div>
     </form>

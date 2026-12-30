@@ -4,7 +4,7 @@ export const site = {
   tagline: "Medical equipment · Clinical engineering · Digital health",
   description:
     "Fornix supplies, installs, maintains and finances medical technology for hospitals, laboratories and health programmes across Ghana — and builds the digital tools care runs on.",
-  url: "https://fornixlabs.com",
+  url: "https://fornixhealth.com",
   phone: "+233 20 146 2313",
   phoneHref: "tel:+233201462313",
   email: "admin@fornixlabs.com",

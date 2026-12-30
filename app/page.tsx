@@ -175,8 +175,8 @@ export default function Home() {
       <section className="sec border-t border-line">
         <div className="wrap grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
           <div className="grid grid-cols-2 gap-4">
-            <RevealImage src="/images/people/nurse.jpg" alt="A smiling health worker in scrubs" className="aspect-[4/5] rounded-[24px]" sizes="(min-width: 1024px) 260px, 45vw" parallax={6} />
-            <RevealImage src="/images/people/staff.jpg" alt="A smiling young professional in a shirt and tie" className="mt-10 aspect-[4/5] rounded-[24px]" sizes="(min-width: 1024px) 260px, 45vw" parallax={12} />
+            <RevealImage src="/images/people/nurse.jpg" alt="A smiling health worker in scrubs" className="aspect-[4/5] rounded-[24px]" sizes="(min-width: 1024px) 260px, 45vw" parallax={3} keepTop />
+            <RevealImage src="/images/people/staff.jpg" alt="A smiling young professional in a shirt and tie" className="mt-10 aspect-[4/5] rounded-[24px]" sizes="(min-width: 1024px) 260px, 45vw" parallax={5} keepTop />
           </div>
           <div className="flex flex-col gap-6">
             <Eyebrow>Careers</Eyebrow>
