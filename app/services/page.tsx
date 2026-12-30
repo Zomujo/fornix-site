@@ -53,7 +53,7 @@ export default function ServicesPage() {
             <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
               <div className="flex flex-col gap-3">
                 <span className={cx("label w-fit rounded-md px-2.5 py-1 text-ink", tone[k].band)}>Pillar 0{pi + 1}</span>
-                <h2 className="display m-0 text-[34px] leading-tight font-semibold md:text-[48px]">{pillars[k].name}</h2>
+                <h2 className="display m-0 text-[34px] leading-tight font-medium md:text-[48px]">{pillars[k].name}</h2>
               </div>
               <p className="m-0 max-w-[420px] text-[17px] leading-relaxed text-body">{pillars[k].line}</p>
             </div>

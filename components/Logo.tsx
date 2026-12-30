@@ -15,7 +15,7 @@ export function Logo({ inverted = false }: { inverted?: boolean }) {
   return (
     <Link href="/" aria-label="Fornix home" className={`flex items-center gap-[11px] no-underline ${inverted ? "text-paper" : "text-ink"}`}>
       <LogoMark size={32} />
-      <span className="font-display text-[25px] leading-none font-bold tracking-[0.05em]">FORNIX</span>
+      <span className="font-logo text-[25px] leading-none font-bold tracking-[0.05em]">FORNIX</span>
     </Link>
   );
 }
