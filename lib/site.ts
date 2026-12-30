@@ -7,7 +7,7 @@ export const site = {
   url: "https://fornixhealth.com",
   phone: "+233 20 146 2313",
   phoneHref: "tel:+233201462313",
-  email: "admin@fornixlabs.com",
+  email: "admin@fornixhealth.com",
   address: "Accra, Greater Accra Region, Ghana",
   hours: "Mon–Fri, 08:00–17:00",
   founder: "Dr. Teata Duut",
