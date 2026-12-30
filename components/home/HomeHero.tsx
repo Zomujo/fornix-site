@@ -127,9 +127,9 @@ export function HomeHero() {
         className="wrap relative flex min-h-[max(680px,100dvh)] flex-col justify-center gap-7 pt-32 pb-24 md:pb-40"
         style={reduce ? undefined : { y: textY, opacity: textOpacity }}
       >
-        <h1 className="display m-0 max-w-[780px] text-[44px] leading-[1.02] font-semibold md:text-[80px]">
+        <h1 className="display m-0 max-w-[780px] text-[44px] leading-[1.02] font-medium md:text-[80px]">
           <SplitText text="Medical equipment that arrives, works —" immediate />{" "}
-          <span className="text-mint">
+          <span className="font-semibold text-mint">
             <SplitText text="and keeps working." offset={6} immediate />
           </span>
         </h1>

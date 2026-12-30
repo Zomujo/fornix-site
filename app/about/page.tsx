@@ -38,7 +38,7 @@ export default function AboutPage() {
           </Reveal>
           <div className="flex flex-col gap-6">
             <Eyebrow>Our mission</Eyebrow>
-            <p className="display m-0 text-[30px] leading-[1.15] font-semibold text-balance md:text-[40px]">
+            <p className="display m-0 text-[30px] leading-[1.15] font-medium text-balance md:text-[40px]">
               Keep life-saving technology working <span className="text-green">where it is needed most.</span>
             </p>
             <p className="m-0 text-[17px] leading-relaxed text-body">
@@ -73,7 +73,7 @@ export default function AboutPage() {
           </div>
           <Reveal className="flex flex-col gap-5">
             <Eyebrow>Leadership</Eyebrow>
-            <h2 className="display m-0 text-[32px] font-semibold md:text-[44px]">{site.founder}</h2>
+            <h2 className="display m-0 text-[32px] font-medium md:text-[44px]">{site.founder}</h2>
             <p className="label m-0 text-green">Founder &amp; CEO · Physician, MPH</p>
             <p className="m-0 max-w-[640px] text-[17px] leading-relaxed text-body">
               Physician and founder of Fornix, leading a team that brings equipment, engineering, infrastructure, financing
@@ -88,7 +88,7 @@ export default function AboutPage() {
           <div className="grid items-center gap-8 rounded-[28px] bg-gold p-8 md:grid-cols-[1.5fr_auto] md:p-12">
             <div className="flex flex-col gap-3">
               <span className="label text-ink/70">Careers</span>
-              <h2 className="display m-0 text-[30px] leading-tight font-semibold md:text-[42px]">Biomedical engineers, we&apos;re hiring.</h2>
+              <h2 className="display m-0 text-[30px] leading-tight font-medium md:text-[42px]">Biomedical engineers, we&apos;re hiring.</h2>
               <p className="m-0 max-w-[560px] text-[17px] leading-relaxed text-ink/80">
                 Join a team that keeps Ghana&apos;s hospitals running. Training, OEM certifications and real responsibility
                 from day one.

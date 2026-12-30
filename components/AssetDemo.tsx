@@ -80,7 +80,7 @@ export function AssetDemo({ variant = "phone" }: { variant?: "phone" | "laptop" 
       <div className="rounded-[40px] bg-ink p-3 shadow-[0_40px_80px_-40px_rgba(12,27,36,.7)]">
         <div className="relative h-[600px] overflow-hidden rounded-[30px] supports-[overflow:clip]:overflow-clip bg-[#F7F8F6] text-ink">
           <div className="flex items-center justify-between px-5 pt-5">
-            <span className="display text-[15px] font-bold tracking-[0.1em]">FORNIX</span>
+            <span className="font-logo text-[15px] font-bold tracking-[0.1em]">FORNIX</span>
             <span className="label text-[10px] text-muted">Demo Hospital</span>
           </div>
           <div className="mt-4 grid grid-cols-3 gap-2 px-4 text-center">

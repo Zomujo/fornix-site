@@ -50,7 +50,7 @@ export function LinkAudience() {
           ))}
         </div>
         <div key={who} className="mosaic-fade flex flex-col gap-5" role="tabpanel">
-          <h3 className="display m-0 text-[30px] leading-tight font-semibold text-balance md:text-[40px]">{d.h}</h3>
+          <h3 className="display m-0 text-[30px] leading-tight font-medium text-balance md:text-[40px]">{d.h}</h3>
           <p className="m-0 text-[17px] leading-relaxed text-[#c2d0d5]">{d.p}</p>
           <div className="flex flex-wrap gap-3">
             <Button href="https://fornixlink.com" variant="mint" arrow>

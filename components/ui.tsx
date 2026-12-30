@@ -91,12 +91,12 @@ export function Headline({
   const now = immediate ?? Tag === "h1";
   const leadWords = typeof lead === "string" ? lead.split(" ").length : 0;
   return (
-    <Tag className={cx("display m-0 font-semibold text-balance", size, className)}>
+    <Tag className={cx("display m-0 font-medium text-balance", size, className)}>
       {typeof lead === "string" ? <SplitText text={lead} immediate={now} /> : lead}
       {accent && (
         <>
           {" "}
-          <span className={dark ? "text-mint" : "text-green"}>
+          <span className={cx("font-semibold", dark ? "text-mint" : "text-green")}>
             {typeof accent === "string" ? <SplitText text={accent} offset={leadWords} immediate={now} /> : accent}
           </span>
         </>
