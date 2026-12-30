@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, Inter, Space_Grotesk } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans, Inter, Plus_Jakarta_Sans, Source_Serif_4, Space_Grotesk } from "next/font/google";
 import "./globals.css";
+import { FontSwitcher } from "@/components/FontSwitcher";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { site } from "@/lib/site";
@@ -9,6 +10,10 @@ import { MotionProvider } from "@/components/motion";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const grotesk = Space_Grotesk({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-grotesk" });
 const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono" });
+// Preview only: font options for comparison.
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", preload: false });
+const plexSans = IBM_Plex_Sans({ subsets: ["latin"], variable: "--font-plex-sans", preload: false });
+const serif = Source_Serif_4({ subsets: ["latin"], variable: "--font-serif4", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -28,7 +33,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${grotesk.variable} ${plexMono.variable}`}>
+    <html lang="en" className={`${inter.variable} ${grotesk.variable} ${plexMono.variable} ${jakarta.variable} ${plexSans.variable} ${serif.variable}`} style={{ ["--font-logo" as string]: grotesk.style.fontFamily }}>
       <body>
         <a
           href="#main"
@@ -40,6 +45,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <Header />
           <main id="main">{children}</main>
           <Footer />
+          <FontSwitcher />
         </MotionProvider>
       </body>
     </html>
