@@ -78,7 +78,7 @@ export const services: Service[] = [
       ["Asset management", "Inventory, tagging, condition audits and replacement planning for the whole facility."],
       ["Technician training", "First-line maintenance training for in-house teams; correct-use training for clinicians."],
     ],
-    steps: [["Report", "Phone, WhatsApp or app — ticket issued"], ["Triage", "Remote diagnosis first"], ["Dispatch", "Engineer on site with parts"], ["Close", "Tested, signed off, logged"]],
+    steps: [["Report", "Phone, WhatsApp or app — request logged"], ["Triage", "Remote diagnosis first"], ["Dispatch", "Engineer on site with parts"], ["Close", "Tested, signed off, logged"]],
     forWho: ["Public hospitals", "Private hospitals & clinics", "Diagnostic centres", "Facilities with donated equipment"],
     faqs: [
       ["Do you service equipment you did not supply?", "Yes. After an initial inspection we confirm what we can support, and flag anything that needs manufacturer-only tools or software."],
