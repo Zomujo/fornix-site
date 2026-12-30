@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import { motion, useInView, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { Check, cx } from "../ui";
 import { STAGE_ART } from "./StageArt";
 
@@ -48,6 +48,9 @@ function Loop({ src, className }: { src: string; className?: string }) {
   return <video src={src} autoPlay muted loop playsInline aria-hidden className={cx("mix-blend-multiply", className)} />;
 }
 
+/** How far ahead of the section its clips start loading. Kept short: it sits right under the hero. */
+const LOAD_AHEAD = "0px 0px 100px 0px";
+
 /** Pixels of travel per second of walk clip, so steps match the distance the trolley moves. */
 const STRIDE_PX = 210;
 
@@ -61,6 +64,7 @@ function WalkingClip({
   x,
   i,
   pos,
+  load,
   height = 260,
 }: {
   src: string;
@@ -68,6 +72,8 @@ function WalkingClip({
   x: MotionValue<number>;
   i: number;
   pos: MotionValue<number>;
+  /** Fetch the clip. Off until the section is close, and always off in the layout that is hidden. */
+  load: boolean;
   height?: number;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -76,8 +82,8 @@ function WalkingClip({
   // Prime decoding (needed on iOS before seeking a paused video shows frames).
   useEffect(() => {
     const v = ref.current;
-    v?.play().then(() => v.pause()).catch(() => {});
-  }, []);
+    if (load) v?.play().then(() => v.pause()).catch(() => {});
+  }, [load]);
   useMotionValueEvent(x, "change", (v) => {
     const video = ref.current;
     if (!video || !video.duration || Math.abs(pos.get() - i) > 1.6) return;
@@ -90,7 +96,7 @@ function WalkingClip({
   return (
     <video
       ref={ref}
-      src={src}
+      src={load ? src : undefined}
       muted
       playsInline
       preload="auto"
@@ -102,12 +108,12 @@ function WalkingClip({
 }
 
 /* Placeholder clinician (side view, facing left). Legs swing with the scroll distance travelled. */
-function Clinician({ role, x, i, pos }: { role: "nurse" | "doctor"; x: MotionValue<number>; i: number; pos: MotionValue<number> }) {
+function Clinician({ role, x, i, pos, load }: { role: "nurse" | "doctor"; x: MotionValue<number>; i: number; pos: MotionValue<number>; load: boolean }) {
   const swing = useTransform(x, (v) => Math.sin(v / 16) * 24);
   const swingB = useTransform(swing, (v) => -v);
   const bob = useTransform(x, (v) => Math.abs(Math.cos(v / 16)) * -3);
   const src = MEDIA[role];
-  if (src) return <WalkingClip src={src} role={role} x={x} i={i} pos={pos} />;
+  if (src) return <WalkingClip src={src} role={role} x={x} i={i} pos={pos} load={load} />;
 
   const nurse = role === "nurse";
   const body = nurse ? "#7EDFB6" : "#FFFFFF";
@@ -207,6 +213,7 @@ function Trolley({ i, active, spin }: { i: number; active: boolean; spin: Motion
 
 export function TrolleyProcession() {
   const ref = useRef<HTMLDivElement>(null);
+  const near = useInView(ref, { once: true, margin: LOAD_AHEAD });
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const p = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.6 });
   const pos = useTransform(p, [...TRAVEL], [START, END], { clamp: true });
@@ -242,11 +249,11 @@ export function TrolleyProcession() {
             <div key={s.t} className="relative flex shrink-0 items-end" style={{ width: UNIT }}>
               <div className="pointer-events-none absolute inset-x-[-46px] bottom-[1px] h-px bg-line" aria-hidden />
               <div className="relative z-20 mb-[2px] mix-blend-multiply">
-                <Clinician role="nurse" x={x} i={i} pos={pos} />
+                <Clinician role="nurse" x={x} i={i} pos={pos} load={near} />
               </div>
               <Trolley i={i} active={active === i} spin={spin} />
               <div className="relative z-20 mb-[2px] mix-blend-multiply">
-                <Clinician role="doctor" x={x} i={i} pos={pos} />
+                <Clinician role="doctor" x={x} i={i} pos={pos} load={near} />
               </div>
             </div>
           ))}
@@ -321,6 +328,7 @@ function MobileCard({ i }: { i: number }) {
 
 export function TrolleySwipe() {
   const ref = useRef<HTMLDivElement>(null);
+  const near = useInView(ref, { once: true, margin: LOAD_AHEAD });
   const { scrollX } = useScroll({ container: ref });
   const x = useTransform(scrollX, (v) => -v);
   const pos = useTransform(scrollX, (v) => v / (M_UNIT + M_GAP));
@@ -369,11 +377,11 @@ export function TrolleySwipe() {
           <div key={s.t} className="relative flex shrink-0 snap-center items-end" style={{ width: M_UNIT }}>
             <div className="pointer-events-none absolute inset-x-[-14px] bottom-0 h-px bg-line" aria-hidden />
             <div className="relative z-20 mix-blend-multiply">
-              {MEDIA.nurse && <WalkingClip src={MEDIA.nurse} role="nurse" x={x} i={i} pos={pos} height={M_FIG} />}
+              {MEDIA.nurse && <WalkingClip src={MEDIA.nurse} role="nurse" x={x} i={i} pos={pos} load={near} height={M_FIG} />}
             </div>
             <MobileCard i={i} />
             <div className="relative z-20 mix-blend-multiply">
-              {MEDIA.doctor && <WalkingClip src={MEDIA.doctor} role="doctor" x={x} i={i} pos={pos} height={M_FIG} />}
+              {MEDIA.doctor && <WalkingClip src={MEDIA.doctor} role="doctor" x={x} i={i} pos={pos} load={near} height={M_FIG} />}
             </div>
           </div>
         ))}

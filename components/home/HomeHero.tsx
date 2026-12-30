@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { ArrowRight } from "lucide-react";
-import { EASE, SplitText } from "../motion";
+import { SplitText } from "../motion";
 
 // Slow cross-fading photo sequence. Set HERO_VIDEO to a file in /public to use a video instead.
 const HERO_VIDEO: string | null = "/videos/hero.mp4";
@@ -16,9 +16,9 @@ type NetInfo = { saveData?: boolean; effectiveType?: string; addEventListener?: 
 const net = () => (navigator as Navigator & { connection?: NetInfo }).connection;
 const MOBILE_QUERY = "(max-width: 767px)";
 
-/** Which video file to play: none on data saver or very slow connections, a lighter file on phones. */
+/** Which video file to play: none until the page has loaded, on data saver or very slow connections, a lighter file on phones. */
 function pickVideo(): string | null {
-  if (!HERO_VIDEO) return null;
+  if (!HERO_VIDEO || document.readyState !== "complete") return null;
   const c = net();
   if (c?.saveData || c?.effectiveType === "slow-2g" || c?.effectiveType === "2g") return null;
   return window.matchMedia(MOBILE_QUERY).matches ? HERO_VIDEO_MOBILE : HERO_VIDEO;
@@ -27,9 +27,11 @@ function pickVideo(): string | null {
 function subscribeVideo(cb: () => void) {
   const mq = window.matchMedia(MOBILE_QUERY);
   mq.addEventListener("change", cb);
+  window.addEventListener("load", cb);
   net()?.addEventListener?.("change", cb);
   return () => {
     mq.removeEventListener("change", cb);
+    window.removeEventListener("load", cb);
     net()?.removeEventListener?.("change", cb);
   };
 }
@@ -113,12 +115,6 @@ export function HomeHero() {
   const textY = useTransform(scrollYProgress, [0, 1], ["0%", "-25%"]);
   const textOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
 
-  const fade = (d: number) => ({
-    initial: { opacity: 0, y: 20 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.8, ease: EASE, delay: d },
-  });
-
   return (
     <section ref={ref} className="relative isolate overflow-hidden bg-ink text-paper">
       <motion.div className="absolute inset-0 -z-10" style={reduce ? undefined : { y: imgY, scale: imgScale }}>
@@ -137,11 +133,11 @@ export function HomeHero() {
             <SplitText text="and keeps working." offset={6} immediate />
           </span>
         </h1>
-        <motion.p {...fade(0.7)} className="m-0 max-w-[560px] text-[19px] leading-relaxed text-[#d6e1e4]">
+        <p className="m-0 max-w-[560px] text-[19px] leading-relaxed text-[#d6e1e4]">
           Fornix supplies, installs and maintains medical technology for hospitals, laboratories and health programmes
           across Ghana.
-        </motion.p>
-        <motion.div {...fade(0.85)} className="flex flex-wrap gap-3">
+        </p>
+        <div className="flex flex-wrap gap-3">
           <Link
             href="/contact"
             className="group inline-flex min-h-12 items-center gap-2.5 rounded-full bg-white px-6 text-[15px] font-semibold text-ink transition-colors hover:bg-mint"
@@ -155,20 +151,17 @@ export function HomeHero() {
           >
             Book a service visit
           </Link>
-        </motion.div>
+        </div>
       </motion.div>
 
-      <motion.dl
-        {...fade(1.1)}
-        className="wrap absolute inset-x-0 bottom-0 my-0 hidden grid-cols-4 md:grid"
-      >
+      <dl className="wrap absolute inset-x-0 bottom-0 my-0 hidden grid-cols-4 md:grid">
         {SPECS.map(([k, v], i) => (
           <div key={k} className={`border-t border-white/20 py-6 ${i > 0 ? "border-l pl-6" : "pr-6"}`}>
             <dt className="label text-mint">{k}</dt>
             <dd className="m-0 mt-2 text-[16px] font-medium text-white">{v}</dd>
           </div>
         ))}
-      </motion.dl>
+      </dl>
     </section>
   );
 }
