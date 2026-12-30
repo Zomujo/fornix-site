@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Form definitions</title>
+  </head>
+  <body>
+    <!-- Netlify reads this file at deploy time to register the forms.
+         Field names must match ContactForm.tsx and ServiceRequest.tsx. -->
+    <form name="contact" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="contact" />
+      <input type="hidden" name="subject" value="New enquiry from the Fornix website" />
+      <input name="bot-field" />
+      <input name="topic" />
+      <input name="plan" />
+      <input name="name" />
+      <input name="org" />
+      <input type="email" name="email" />
+      <input type="tel" name="phone" />
+      <textarea name="msg"></textarea>
+    </form>
+    <form name="service-request" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="service-request" />
+      <input type="hidden" name="subject" value="New service request from the Fornix website" />
+      <input name="bot-field" />
+      <input name="urgency" />
+      <input name="facility" />
+      <input name="contact" />
+      <input name="equipment" />
+      <input name="model" />
+      <textarea name="issue"></textarea>
+    </form>
+  </body>
+</html>
