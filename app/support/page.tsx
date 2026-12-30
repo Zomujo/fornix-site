@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 const journey = [
-  ["Report", "Log it by phone, WhatsApp or this form. You get a ticket number immediately."],
+  ["Report", "Log it by phone, WhatsApp or this form. We'll confirm we've got it and call you back."],
   ["Triage", "An engineer calls back and fixes what can be fixed remotely."],
   ["Dispatch", "The right engineer arrives with likely parts, within your plan's response time."],
   ["Close", "Performance-tested, signed off and logged to the asset's history."],
