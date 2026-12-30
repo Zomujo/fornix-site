@@ -29,8 +29,8 @@ export function MotionProvider({ children }: { children: ReactNode }) {
 /* ───────────────── Split text: words rise out of a mask ───────────────── */
 
 const wordVar: Variants = {
-  hidden: { y: "110%", rotate: 4 },
-  show: (i: number) => ({ y: "0%", rotate: 0, transition: { duration: 0.9, ease: EASE, delay: i * 0.055 } }),
+  hidden: { y: "130%", rotate: 4 },
+  show: (i: number) => ({ y: "0%", rotate: 0, transition: { duration: 0.7, ease: EASE, delay: Math.min(i, 8) * 0.04 } }),
 };
 
 export function SplitText({
@@ -43,24 +43,26 @@ export function SplitText({
   className?: string;
   /** Index offset so a second phrase continues the stagger of the first. */
   offset?: number;
-  /** Animate on mount instead of on scroll (for heroes). */
+  /** Render in place with no animation (for headings visible on first paint). */
   immediate?: boolean;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
+  // Starts just before the line scrolls into view, so it is never caught half-masked.
+  const inView = useInView(ref, { once: true, margin: "0px 0px 12% 0px" });
+  if (immediate) return <span className={className}>{text}</span>;
   const words = text.split(" ");
   return (
     <span ref={ref} className={className}>
       <span className="sr-only">{text}</span>
       <span aria-hidden>
         {words.map((w, i) => (
-          <span key={i} className="inline-block overflow-hidden pb-[0.08em] align-top -mb-[0.08em]">
+          <span key={i} className="inline-block overflow-hidden pb-[0.22em] align-top -mb-[0.22em]">
             <motion.span
               className="inline-block will-change-transform"
               variants={wordVar}
               custom={i + offset}
               initial="hidden"
-              animate={immediate || inView ? "show" : "hidden"}
+              animate={inView ? "show" : "hidden"}
             >
               {w}
               {i < words.length - 1 ? " " : ""}
@@ -136,6 +138,7 @@ export function RevealImage({
   priority,
   parallax = 8,
   from = "bottom",
+  keepTop = false,
 }: {
   src: string;
   alt: string;
@@ -146,11 +149,13 @@ export function RevealImage({
   /** Percent the image drifts while scrolling past. 0 disables. */
   parallax?: number;
   from?: "bottom" | "left" | "right";
+  /** For portraits: never crop the top of the photo; it only drifts downwards out of frame. */
+  keepTop?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], [`-${parallax}%`, `${parallax}%`]);
+  const y = useTransform(scrollYProgress, [0, 1], keepTop ? [`-${parallax}%`, "0%"] : [`-${parallax}%`, `${parallax}%`]);
   const clip = { bottom: "inset(100% 0% 0% 0%)", left: "inset(0% 100% 0% 0%)", right: "inset(0% 0% 0% 100%)" }[from];
   return (
     <motion.div
@@ -162,9 +167,9 @@ export function RevealImage({
       transition={{ duration: 1.2, ease: EASE }}
     >
       <motion.div
-        className="absolute inset-[-10%]"
+        className={keepTop ? "absolute inset-x-0 top-0 h-[106%] origin-top" : "absolute inset-[-10%]"}
         style={reduce || !parallax ? undefined : { y }}
-        initial={{ scale: 1.2 }}
+        initial={{ scale: keepTop ? 1.08 : 1.2 }}
         whileInView={{ scale: 1 }}
         viewport={{ once: true }}
         transition={{ duration: 1.6, ease: EASE }}

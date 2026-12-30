@@ -5,6 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
 import { Icon } from "@/components/Icon";
+import { HashTarget } from "@/components/HashTarget";
 import { Plans } from "@/components/Plans";
 import { ClosingBand } from "@/components/ClosingBand";
 import { Button, Check, SectionHead, accents, cx } from "@/components/ui";
@@ -23,12 +24,12 @@ const pillarTone = { equip: "bg-mint", supply: "bg-gold", grow: "bg-coral" } as 
 
 function EquipmentExtra() {
   const cats = [
-    ["Imaging & radiology", "Digital X-ray · ultrasound · C-arm · mammography · CT", "bg-sky-tint"],
-    ["Theatre & critical care", "Anaesthesia machines · ventilators · OT tables & lights · defibrillators", "bg-coral-tint"],
-    ["Laboratory & diagnostics", "Haematology · chemistry · immunoassay · point-of-care", "bg-gold-tint"],
-    ["Patient monitoring", "Multiparameter monitors · ECG · central stations · infusion pumps", "bg-mint-tint"],
-    ["Maternal & neonatal", "Incubators · radiant warmers · phototherapy · CTG · delivery beds", "bg-coral-tint"],
-    ["Hospital infrastructure", "Sterilisation · oxygen & medical gas · beds · power backup", "bg-sky-tint"],
+    ["imaging", "Imaging & radiology", "Digital X-ray · ultrasound · C-arm · mammography · CT", "bg-sky-tint"],
+    ["critical-care", "Theatre & critical care", "Anaesthesia machines · ventilators · OT tables & lights · defibrillators", "bg-coral-tint"],
+    ["laboratory", "Laboratory & diagnostics", "Haematology · chemistry · immunoassay · point-of-care", "bg-gold-tint"],
+    ["monitoring", "Patient monitoring", "Multiparameter monitors · ECG · central stations · infusion pumps", "bg-mint-tint"],
+    ["maternal-neonatal", "Maternal & neonatal", "Incubators · radiant warmers · phototherapy · CTG · delivery beds", "bg-coral-tint"],
+    ["infrastructure", "Hospital infrastructure", "Sterilisation · oxygen & medical gas · beds · power backup", "bg-sky-tint"],
   ];
   const options = [
     ["Option A", "Buy outright", "Own the asset from day one. Add a service contract to protect it.", "bg-card border border-line"],
@@ -49,12 +50,15 @@ function EquipmentExtra() {
             ))}
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {cats.map(([t, d, bg], i) => (
-              <Reveal key={t} delay={i * 60} className={cx("flex flex-col gap-3 rounded-[22px] p-7", bg)}>
-                <span className="label text-green">Cat. 0{i + 1}</span>
-                <h3 className="display m-0 text-[22px] font-semibold">{t}</h3>
-                <p className="m-0 text-[15px] leading-relaxed text-body">{d}</p>
-              </Reveal>
+            {cats.map(([id, t, d, bg], i) => (
+              // The home page equipment cards link here; the chosen category gets a ring.
+              <HashTarget key={id} id={id}>
+                <Reveal delay={i * 60} className={cx("flex h-full flex-col gap-3 rounded-[22px] p-7", bg)}>
+                  <span className="label text-green">Cat. 0{i + 1}</span>
+                  <h3 className="display m-0 text-[22px] font-semibold">{t}</h3>
+                  <p className="m-0 text-[15px] leading-relaxed text-body">{d}</p>
+                </Reveal>
+              </HashTarget>
             ))}
           </div>
           <p className="mt-6 text-[15px] text-body">

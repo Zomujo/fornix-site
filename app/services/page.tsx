@@ -11,7 +11,7 @@ import { allServiceLinks, pillars, type PillarKey } from "@/lib/services";
 
 export const metadata: Metadata = {
   title: "Services",
-  description: "Ten integrated healthcare service lines — equipment, engineering, diagnostics, supply chain, pharma, infrastructure, manufacturing, financing, operations, digital and consulting.",
+  description: "Eleven integrated healthcare service lines — equipment, engineering, diagnostics, supply chain, pharma, infrastructure, manufacturing, financing, operations, digital and consulting.",
 };
 
 const tone: Record<PillarKey, { band: string; chip: string }> = {
@@ -34,7 +34,7 @@ export default function ServicesPage() {
         crumb="Services"
         lead="Everything a health facility needs to run —"
         accent="under one contract."
-        intro="Ten integrated service lines. Use one, or let us coordinate all of them so nothing falls between suppliers."
+        intro="Eleven integrated service lines. Use one, or let us coordinate all of them so nothing falls between suppliers."
         aside={<LiveMosaic className="ml-auto hidden w-full max-w-[320px] lg:grid" />}
       >
         <div className="flex flex-wrap gap-2">

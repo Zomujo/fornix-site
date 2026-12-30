@@ -99,7 +99,7 @@ function HeroBackdrop() {
 // Spec plate along the bottom of the hero: label over value, like an equipment rating plate.
 const SPECS = [
   ["Lifecycle", "Specify to upgrade, one partner"],
-  ["Service lines", "Ten, fully integrated"],
+  ["Service lines", "Eleven, fully integrated"],
   ["Brands", "Multi-vendor servicing"],
   ["Coverage", "Accra-based, nationwide"],
 ] as const;

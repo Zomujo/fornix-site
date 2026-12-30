@@ -1,16 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeft } from "lucide-react";
+import { EASE } from "./motion";
 import { cx } from "./ui";
 
 type Status = "ok" | "ppm" | "down";
-type Asset = { id: string; name: string; dept: string; status: Status; last: string; next: string; serial: string };
+type Asset = { id: string; name: string; dept: string; status: Status; last: string; next: string; serial: string; ticket?: string };
 
 const INITIAL: Asset[] = [
   { id: "a1", name: "Ultrasound", dept: "Maternity", status: "ok", last: "12 Sep", next: "12 Dec", serial: "US-0412" },
   { id: "a2", name: "Ventilator", dept: "ICU 2", status: "ppm", last: "02 Jun", next: "in 5 days", serial: "VT-1180" },
-  { id: "a3", name: "Autoclave", dept: "CSSD", status: "down", last: "21 Aug", next: "Ticket open", serial: "AC-0077" },
+  { id: "a3", name: "Autoclave", dept: "CSSD", status: "down", last: "21 Aug", next: "Ticket open", serial: "AC-0077", ticket: "FX-3107" },
   { id: "a4", name: "Patient monitor", dept: "Ward B", status: "ok", last: "30 Oct", next: "30 Jan", serial: "PM-2231" },
   { id: "a5", name: "Digital X-ray", dept: "Radiology", status: "ok", last: "15 Oct", next: "15 Jan", serial: "DR-0009" },
 ];
@@ -21,11 +23,19 @@ const BADGE: Record<Status, [string, string]> = {
   down: ["Ticket", "bg-coral-tint text-[#b4452a]"],
 };
 
+/** What the register last did, shown in the bar under the table. */
+type Activity = { kind: "idle" | "raised" | "closed"; title: string; detail: string };
+
+const IDLE: Activity = { kind: "idle", title: "Live ticket log", detail: "Report a fault on any machine to raise a ticket." };
+
 function useAssetDemo() {
   const [assets, setAssets] = useState(INITIAL);
   const [open, setOpen] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
+  const [activity, setActivity] = useState<Activity>(IDLE);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const sel = assets.find((a) => a.id === open) ?? null;
   const count = (s: Status) => assets.filter((a) => a.status === s).length;
 
@@ -33,22 +43,29 @@ function useAssetDemo() {
     setOpen(id);
     setTouched(true);
   }
+  function flash(text: string) {
+    clearTimeout(timer.current);
+    setToast(text);
+    timer.current = setTimeout(() => setToast(null), 3200);
+  }
   function report(id: string) {
-    setAssets((xs) => xs.map((a) => (a.id === id ? { ...a, status: "down", next: "Ticket open" } : a)));
     const a = assets.find((x) => x.id === id)!;
-    setToast(`Ticket FX-${1000 + Math.floor(Math.random() * 8999)} raised for ${a.name} · ${a.dept}`);
+    const ticket = `FX-${1000 + Math.floor(Math.random() * 8999)}`;
+    setAssets((xs) => xs.map((x) => (x.id === id ? { ...x, status: "down", next: "Ticket open", ticket } : x)));
+    flash(`Ticket ${ticket} raised for ${a.name} · ${a.dept}`);
+    setActivity({ kind: "raised", title: `Ticket ${ticket} raised · ${a.name}, ${a.dept}`, detail: "Fornix engineering notified. Click “Send engineer” to dispatch." });
     setOpen(null);
     setTouched(true);
-    setTimeout(() => setToast(null), 3200);
   }
   function fix(id: string) {
-    setAssets((xs) => xs.map((a) => (a.id === id ? { ...a, status: "ok", last: "Today", next: "in 3 months" } : a)));
-    setToast("Engineer closed the ticket — tested & logged.");
+    const a = assets.find((x) => x.id === id)!;
+    setAssets((xs) => xs.map((x) => (x.id === id ? { ...x, status: "ok", last: "Today", next: "in 3 months", ticket: undefined } : x)));
+    flash("Engineer closed the ticket — tested & logged.");
+    setActivity({ kind: "closed", title: `Ticket ${a.ticket} closed · ${a.name}, ${a.dept}`, detail: "Engineer on site: repaired, safety-tested and logged to the asset." });
     setOpen(null);
     setTouched(true);
-    setTimeout(() => setToast(null), 3200);
   }
-  return { assets, sel, open, show, setOpen, toast, count, report, fix, touched };
+  return { assets, sel, show, toast, count, report, fix, touched, activity };
 }
 
 /** Clickable illustration of the Fornix asset app (phone). All data is fictional and local. */
@@ -61,7 +78,7 @@ export function AssetDemo({ variant = "phone" }: { variant?: "phone" | "laptop" 
   return (
     <div className="relative mx-auto w-full max-w-[360px]">
       <div className="rounded-[40px] bg-ink p-3 shadow-[0_40px_80px_-40px_rgba(12,27,36,.7)]">
-        <div className="relative h-[600px] overflow-hidden rounded-[30px] bg-[#F7F8F6] text-ink">
+        <div className="relative h-[600px] overflow-hidden rounded-[30px] supports-[overflow:clip]:overflow-clip bg-[#F7F8F6] text-ink">
           <div className="flex items-center justify-between px-5 pt-5">
             <span className="display text-[15px] font-bold tracking-[0.1em]">FORNIX</span>
             <span className="label text-[10px] text-muted">Demo Hospital</span>
@@ -164,12 +181,12 @@ const KPI: [Status, string, string][] = [
 ];
 
 function LaptopDemo({ d }: { d: ReturnType<typeof useAssetDemo> }) {
-  const { assets, sel, toast, count, report, fix, show, touched } = d;
+  const { assets, sel, count, report, fix, show, touched, activity } = d;
   return (
     <div className="relative mx-auto w-full max-w-[1040px]">
       {/* screen */}
       <div className="rounded-t-[22px] bg-ink p-3 pb-4 shadow-[0_50px_90px_-50px_rgba(12,27,36,.75)]">
-        <div className="relative aspect-[16/9.6] overflow-hidden rounded-[10px] bg-[#F7F8F6] text-ink">
+        <div className="relative overflow-hidden rounded-[10px] supports-[overflow:clip]:overflow-clip bg-[#F7F8F6] text-ink">
           {/* app bar */}
           <div className="flex items-center justify-between border-b border-line bg-card px-6 py-3.5">
             <div className="flex items-center gap-5">
@@ -231,19 +248,32 @@ function LaptopDemo({ d }: { d: ReturnType<typeof useAssetDemo> }) {
                   </span>
                 </div>
               ))}
+              {/* ticket feedback, always in the layout so nothing jumps */}
+              <div
+                role="status"
+                className={cx(
+                  "flex min-h-[52px] items-center gap-3 border-t border-line px-5 py-2.5 text-[13px] transition-colors",
+                  activity.kind === "raised" ? "bg-coral-tint" : activity.kind === "closed" ? "bg-mint-tint" : "bg-paper",
+                )}
+              >
+                <span className={cx("size-2 shrink-0 rounded-full", activity.kind === "raised" ? "bg-coral" : activity.kind === "closed" ? "bg-green" : "bg-muted/50")} aria-hidden />
+                <span className="font-semibold">{activity.title}</span>
+                <span className="text-body">{activity.detail}</span>
+              </div>
             </div>
           </div>
 
-          {/* detail drawer */}
-          <div
-            className={cx(
-              "absolute inset-y-0 right-0 flex w-[38%] flex-col gap-4 border-l border-line bg-card p-6 shadow-[-20px_0_40px_-30px_rgba(12,27,36,.5)] transition-transform duration-300",
-              sel ? "translate-x-0" : "translate-x-full",
-            )}
-            aria-hidden={!sel}
-          >
+          {/* Detail drawer: only in the page while open. A hidden off-screen drawer widened this panel and let the table slide sideways. */}
+          <AnimatePresence>
             {sel && (
-              <>
+              <motion.div
+                key="drawer"
+                initial={{ x: "100%" }}
+                animate={{ x: 0 }}
+                exit={{ x: "100%" }}
+                transition={{ duration: 0.3, ease: EASE }}
+                className="absolute inset-y-0 right-0 flex w-[38%] flex-col gap-4 border-l border-line bg-card p-6 shadow-[-20px_0_40px_-30px_rgba(12,27,36,.5)]"
+              >
                 <button type="button" onClick={() => show(null)} className="label flex w-fit items-center gap-1 text-[10px] text-muted">
                   <ChevronLeft size={14} /> Close
                 </button>
@@ -259,8 +289,8 @@ function LaptopDemo({ d }: { d: ReturnType<typeof useAssetDemo> }) {
                     <dd className="m-0 mt-1 font-semibold">{sel.last}</dd>
                   </div>
                   <div className="rounded-lg bg-paper p-3">
-                    <dt className="label text-[10px] text-muted">Next PPM</dt>
-                    <dd className="m-0 mt-1 font-semibold">{sel.next}</dd>
+                    <dt className="label text-[10px] text-muted">{sel.ticket ? "Open ticket" : "Next PPM"}</dt>
+                    <dd className="m-0 mt-1 font-semibold">{sel.ticket ?? sel.next}</dd>
                   </div>
                 </dl>
                 <div className="mt-auto">
@@ -274,15 +304,9 @@ function LaptopDemo({ d }: { d: ReturnType<typeof useAssetDemo> }) {
                     </button>
                   )}
                 </div>
-              </>
+              </motion.div>
             )}
-          </div>
-
-          {toast && (
-            <div role="status" className="mosaic-fade absolute bottom-6 left-6 rounded-lg bg-ink px-4 py-2.5 text-[13px] whitespace-nowrap text-white shadow-lg">
-              {toast}
-            </div>
-          )}
+          </AnimatePresence>
         </div>
       </div>
       {/* base */}

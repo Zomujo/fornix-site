@@ -179,13 +179,14 @@ function Autoclave() {
   );
 }
 
+// Each id matches a category card on the medical equipment page.
 const DEVICES = [
-  { Art: Xray, t: "Imaging & radiology", d: "Digital X-ray, ultrasound, CT, mammography, C-arms." },
-  { Art: Ventilator, t: "Theatre & critical care", d: "Anaesthesia machines, ventilators, OT tables and lights." },
-  { Art: Monitor, t: "Patient monitoring", d: "Multiparameter monitors, ECG, central stations." },
-  { Art: Analyser, t: "Laboratory & diagnostics", d: "Haematology, chemistry, immunoassay and POC testing." },
-  { Art: Incubator, t: "Maternal & neonatal", d: "Incubators, warmers, CTG, phototherapy, delivery beds." },
-  { Art: Autoclave, t: "Hospital infrastructure", d: "Sterilisation, medical gases, power backup, furniture." },
+  { id: "imaging", Art: Xray, t: "Imaging & radiology", d: "Digital X-ray, ultrasound, CT, mammography, C-arms." },
+  { id: "critical-care", Art: Ventilator, t: "Theatre & critical care", d: "Anaesthesia machines, ventilators, OT tables and lights." },
+  { id: "monitoring", Art: Monitor, t: "Patient monitoring", d: "Multiparameter monitors, ECG, central stations." },
+  { id: "laboratory", Art: Analyser, t: "Laboratory & diagnostics", d: "Haematology, chemistry, immunoassay and POC testing." },
+  { id: "maternal-neonatal", Art: Incubator, t: "Maternal & neonatal", d: "Incubators, warmers, CTG, phototherapy, delivery beds." },
+  { id: "infrastructure", Art: Autoclave, t: "Hospital infrastructure", d: "Sterilisation, medical gases, power backup, furniture." },
 ];
 
 export function EquipmentLineup() {
@@ -193,9 +194,9 @@ export function EquipmentLineup() {
     <div>
       <style>{css}</style>
       <Stagger as="ul" className="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-12 p-0 sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-4">
-        {DEVICES.map(({ Art, t, d }) => (
+        {DEVICES.map(({ id, Art, t, d }) => (
           <StaggerItem as="li" key={t}>
-            <Link href="/services/medical-equipment" className="group flex h-full flex-col">
+            <Link href={`/services/medical-equipment#${id}`} className="group flex h-full flex-col">
               <div className="relative h-[170px] border-b-2 border-ink/80 px-2 lg:h-[190px]">
                 <div className="h-full transition-transform duration-500 ease-out group-hover:-translate-y-2">
                   <Art />
