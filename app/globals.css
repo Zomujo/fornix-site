@@ -50,6 +50,19 @@
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }
 
+/* Preview only: font options. A: Plus Jakarta Sans. B: IBM Plex Sans. C: Source Serif headlines with Inter text. */
+html[data-fonts="a"] {
+  --font-inter: var(--font-jakarta);
+  --font-grotesk: var(--font-jakarta);
+}
+html[data-fonts="b"] {
+  --font-inter: var(--font-plex-sans);
+  --font-grotesk: var(--font-plex-sans);
+}
+html[data-fonts="c"] {
+  --font-grotesk: var(--font-serif4);
+}
+
 html {
   color-scheme: light;
   scroll-behavior: smooth;
